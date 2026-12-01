@@ -7,6 +7,7 @@ import { AuthService } from './auth.service.js';
 import { CurrentUser, NoWorkspace, Public, type AuthUser } from './decorators.js';
 import { LoginDto, SignupDto } from './dto.js';
 import { OriginGuard } from './origin.guard.js';
+import { permissionsFor } from './permissions.js';
 import { RefreshCookie } from './refresh-cookie.js';
 
 type Tokens = Awaited<ReturnType<AuthService['login']>>;
@@ -55,11 +56,18 @@ export class AuthController {
   async me(@CurrentUser() user: AuthUser) {
     const { memberships, ...profile } = await this.db.getRepository(User).findOneOrFail({
       where: { id: user.id },
-      relations: { memberships: true },
+      relations: { memberships: { chamber: true } },
       // Never select passwordHash here.
       select: { id: true, name: true, email: true, subscriptionTier: true, aiUsageCount: true,
-        memberships: { chamberId: true, userId: true, role: true } },
+        memberships: { chamberId: true, userId: true, role: true, chamber: { id: true, name: true } } },
     });
-    return { ...profile, memberships: memberships.map(({ chamberId, role }) => ({ chamberId, role })) };
+    return {
+      ...profile,
+      // The web app offers actions from these lists, so the role matrix stays in the API.
+      personalPermissions: permissionsFor(null),
+      memberships: memberships
+        .map(({ chamberId, role, chamber }) => ({ chamberId, chamberName: chamber.name, role, permissions: permissionsFor(role) }))
+        .sort((a, b) => a.chamberName.localeCompare(b.chamberName)),
+    };
   }
 }

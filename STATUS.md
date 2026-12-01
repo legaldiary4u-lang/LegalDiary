@@ -1,16 +1,17 @@
 # Project Status — Legal Case Diary & AI Summarizer
 
-**As of 30 Nov 2026** · Source: [TASKS.md](TASKS.md)
+**As of 1 Dec 2026** · Source: [TASKS.md](TASKS.md)
 
-## Overall: 15 of 43 tasks done (35%)
+## Overall: 23 of 46 tasks done (50%)
 
-`███░░░░░░░` ✅ **15 done** · 🔄 **0 in progress** · ⬜ **28 pending**
+`█████░░░░░` ✅ **23 done** · 🔄 **1 in progress** · ⬜ **22 pending**
 
 | Phase | Done | Pending | Progress | Status |
 |---|:-:|:-:|---|---|
 | 0. Foundations | 8 | 0 | `██████████` 100% | ✅ Complete |
-| 1. Personal diary | 7 | 2 | `████████░░` 78% | 🟡 Awaiting trial |
-| 2. Chambers & roles | 0 | 7 | `░░░░░░░░░░` 0% | ⬜ Not started |
+| 1. Personal diary | 8 | 1 | `█████████░` 89% | 🟡 Waiting on 1.9 (deferred) |
+| 2. Chambers & roles | 7 | 0 | `██████████` 100% | ✅ Complete |
+| F. Delivery setup follow-ups | 0 | 3 | `░░░░░░░░░░` 0% | 🔄 In progress |
 | 3. Conflicts & import | 0 | 3 | `░░░░░░░░░░` 0% | ⬜ Not started |
 | 4. AI summarizer | 0 | 7 | `░░░░░░░░░░` 0% | ⬜ Not started |
 | 5. Monetization | 0 | 5 | `░░░░░░░░░░` 0% | ⬜ Not started |
@@ -18,73 +19,78 @@
 
 ## What's next
 
-1. **Use the diary for real for one week.** This closes Phase 1, and Phase 2 can't start until it passes. First check that the development database has the latest migration.
-2. **Add the UI test to the repo and CI** (deferred for now; can run alongside the trial).
-3. **Confirm the 7 open decisions** (listed at the bottom).
-4. **Start Phase 2:** Chambers & roles.
+1. **Update the development database and try Phase 2.** Run `./scripts/setup-local-db.sh` (add `TEST_DB_NAME` to `apps/api/.env` first), then `npm run dev:api` and `npm run dev:web`.
+2. **F.1, F.2, F.3: delivery setup**, in order (push to GitHub, protect `main`, pre-commit hook). The F.1 push is approved and waits for the repository to be private.
+3. **1.9: UI test in repo and CI** (deferred). It is the last open task in Phase 1.
+4. **Confirm the 7 open decisions** (listed at the bottom) before starting Phase 3, which relies on the hearing time and assigned lawyer.
 
 ## Tasks by phase
 
 ### Phase 0 — Foundations (8/8)
-- ✅ Monorepo setup (Docker Compose written, not yet tested)
-- ✅ API bootstrap
-- ✅ CI pipeline
-- ✅ Database schema and first migration
-- ✅ Login and signup
-- ✅ Permissions and workspace guards
-- ✅ Audit log writer
-- ✅ Exit check: tenant isolation and role tests
+- ✅ **0.1** Monorepo setup (Docker Compose written, not yet tested)
+- ✅ **0.2** API bootstrap
+- ✅ **0.3** CI pipeline
+- ✅ **0.4** Database schema and first migration
+- ✅ **0.5** Login and signup
+- ✅ **0.6** Permissions and workspace guards
+- ✅ **0.7** Audit log writer
+- ✅ **0.8** Exit check: tenant isolation and role tests
 
-### Phase 1 — Personal diary (7/9)
-- ✅ Case management
-- ✅ Hearings and daily cause list
-- ✅ Quick-add
-- ✅ Availability calendar
-- ✅ Edit hearing
-- ✅ UI check in browser
-- ⬜ **Exit check: one-week trial by a lawyer**
-- ✅ Secure login cookie
-- ⬜ **UI test in repo and CI** (deferred)
+### Phase 1 — Personal diary (8/9)
+- ✅ **1.1** Case management
+- ✅ **1.2** Hearings and daily cause list
+- ✅ **1.3** Quick-add
+- ✅ **1.4** Availability calendar
+- ✅ **1.5** Edit hearing
+- ✅ **1.6** UI check in browser
+- ✅ **1.7** Exit check: one-week trial by a lawyer
+- ✅ **1.8** Secure login cookie
+- ⬜ **1.9** **UI test in repo and CI** (deferred)
 
-### Phase 2 — Chambers & roles (0/7)
-- ⬜ Create chamber and invite members
-- ⬜ Personal / Chamber workspace toggle
-- ⬜ Role permissions in API and UI
-- ⬜ Duplicate to other workspace
-- ⬜ Audit history and "Last updated by"
-- ⬜ Member removal
-- ⬜ Exit check: role tests pass, audit log tamper-proof
+### Phase 2 — Chambers & roles (7/7)
+- ✅ **2.1** Create chamber and invite members
+- ✅ **2.2** Personal / Chamber workspace toggle
+- ✅ **2.3** Role permissions in API and UI
+- ✅ **2.4** Duplicate to other workspace
+- ✅ **2.5** Audit history and "Last updated by"
+- ✅ **2.6** Member removal
+- ✅ **2.7** Exit check: role tests pass, audit log tamper-proof
+
+### Follow-ups — Delivery setup (0/3)
+- 🔄 **F.1** Push to GitHub and pass the first CI run (waiting: push approved, held until GitHub shows the repository as private)
+- ⬜ **F.2** Protect the main branch
+- ⬜ **F.3** Pre-commit hook for lint and type checks
 
 ### Phase 3 — Conflicts & import (0/3)
-- ⬜ Hearing conflict detection
-- ⬜ CSV/XLSX bulk import
-- ⬜ Import audit and duplicate protection
+- ⬜ **3.1** Hearing conflict detection
+- ⬜ **3.2** CSV/XLSX bulk import
+- ⬜ **3.3** Import audit and duplicate protection
 
 ### Phase 4 — AI summarizer (0/7)
-- ⬜ PDF upload and storage
-- ⬜ Summarize background job
-- ⬜ Page citations, document text only
-- ⬜ Scanned PDF handling
-- ⬜ Usage limits
-- ⬜ Disclaimer and retention policy
-- ⬜ Exit check: 10 judgments, no fabricated citations
+- ⬜ **4.1** PDF upload and storage
+- ⬜ **4.2** Summarize background job
+- ⬜ **4.3** Page citations, document text only
+- ⬜ **4.4** Scanned PDF handling
+- ⬜ **4.5** Usage limits
+- ⬜ **4.6** Disclaimer and retention policy
+- ⬜ **4.7** Exit check: 10 judgments, no fabricated citations
 
 ### Phase 5 — Monetization (0/5)
-- ⬜ Razorpay subscriptions
-- ⬜ Billing history, cancel and downgrade
-- ⬜ Paywall
-- ⬜ Ads for free tier
-- ⬜ Exit check: upgrade and cancel tested
+- ⬜ **5.1** Razorpay subscriptions
+- ⬜ **5.2** Billing history, cancel and downgrade
+- ⬜ **5.3** Paywall
+- ⬜ **5.4** Ads for free tier
+- ⬜ **5.5** Exit check: upgrade and cancel tested
 
 ### Phase 6 — Hardening & launch (0/4)
-- ⬜ Privacy, terms, data export and deletion
-- ⬜ Monitoring, rate limits, backups
-- ⬜ Accessibility and browser testing
-- ⬜ Legal review of advertising rules
+- ⬜ **6.1** Privacy, terms, data export and deletion
+- ⬜ **6.2** Monitoring, rate limits, backups
+- ⬜ **6.3** Accessibility and browser testing
+- ⬜ **6.4** Legal review of advertising rules
 
 ## Open decisions (0/7 confirmed)
 
-Not included in the 43 tasks. These were due before Phase 1; a default is chosen for most.
+Not included in the 46 tasks. These were due before Phase 1; a default is chosen for most.
 
 | Decision | Current default | Status |
 |---|---|---|

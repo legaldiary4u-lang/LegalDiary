@@ -48,18 +48,7 @@ done
 
 # The app user can read and change data, but can only add and read audit log rows, and cannot alter the schema.
 echo "Granting table access on '$db'…"
-# Table grants do not follow a renamed table, so remove any left on the earlier names (before granting again).
-for old in User RefreshToken Chamber ChamberMember Case Hearing AuditLog; do
-  admin -e "REVOKE IF EXISTS ALL PRIVILEGES ON \`$db\`.\`$old\` FROM '$app_user'@'localhost'"
-done
-tables=$(admin -e "SELECT table_name FROM information_schema.tables WHERE table_schema = '$db' AND LOWER(table_name) <> 'migrations'")
-for table in $tables; do
-  case $table in
-    audit_log) rights="SELECT, INSERT" ;;
-    *) rights="SELECT, INSERT, UPDATE, DELETE" ;;
-  esac
-  admin -e "GRANT $rights ON \`$db\`.\`$table\` TO '$app_user'@'localhost'"
-done
+MYSQL_PWD="$admin_password" DB_HOST=127.0.0.1 DB_PORT="$port" DB_NAME="$db" DB_ADMIN_USER="$admin_user" APP_USER="$app_user" ./scripts/grant-app-user.sh
+MYSQL_PWD="$app_password" DB_HOST=127.0.0.1 DB_PORT="$port" DB_NAME="$db" APP_USER="$app_user" ./scripts/check-audit-grants.sh
 
-MYSQL_PWD="$app_password" "$mysql_bin" --no-defaults -h127.0.0.1 -P"$port" -u"$app_user" -N -e "SELECT COUNT(*) FROM \`$db\`.\`user\`" >/dev/null
 echo "Done. The app user '$app_user' can connect on port $port. Restart the API with: npm run dev:api"

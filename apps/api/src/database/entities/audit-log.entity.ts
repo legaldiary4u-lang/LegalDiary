@@ -8,6 +8,7 @@ import { UuidEntity } from './uuid.entity.js';
 @Index('AuditLog_entity_entityId_idx', ['entity', 'entityId'])
 @Index('AuditLog_chamberId_createdAt_idx', ['chamberId', 'createdAt'])
 @Index('AuditLog_hearingId_idx', ['hearingId'])
+@Index('AuditLog_ownerUserId_createdAt_idx', ['ownerUserId', 'createdAt'])
 export class AuditLog extends UuidEntity {
   @Column(text) entity: string;
   @Column(id) entityId: string;

@@ -1,13 +1,14 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { api, onSessionEnd, session } from './api';
+import { api, onSessionEnd, session, type Me } from './api';
 
-interface Me { id: string; name: string; email: string; subscriptionTier: 'FREE' | 'PREMIUM' }
 interface AuthCtx {
   me: Me | null; loading: boolean;
   /** The API could not be asked whether we are signed in. */
   unreachable: boolean;
   retry(): void;
+  /** Reloads the profile after memberships or roles may have changed, without unmounting anything. */
+  refreshMe(): Promise<void>;
   login(email: string, password: string): Promise<void>;
   signup(name: string, email: string, password: string): Promise<void>;
   logout(): Promise<void>;
@@ -55,6 +56,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => { live = false; };
   }, [attempt]);
 
+  const refreshMe = useCallback(async () => {
+    const next = await api<Me>('/auth/me');
+    // Ignore an answer that arrives after sign-out or for a different account.
+    setMe((current) => (current?.id === next.id ? next : current));
+  }, []);
+
   const announce = () => channel.current?.postMessage('changed');
   const start = async (path: '/auth/login' | '/auth/signup', body: unknown) => {
     await session.signIn(path, body);
@@ -63,7 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     announce();
   };
   const value: AuthCtx = {
-    me, loading, unreachable, retry: reload,
+    me, loading, unreachable, retry: reload, refreshMe,
     login: (email, password) => start('/auth/login', { email, password }),
     signup: (name, email, password) => start('/auth/signup', { name, email, password }),
     logout: async () => {

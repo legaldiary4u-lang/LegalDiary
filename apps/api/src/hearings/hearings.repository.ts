@@ -1,11 +1,14 @@
 import { Injectable } from '@nestjs/common';
-import { Between, DataSource, Not, type EntityManager } from 'typeorm';
+import { Between, DataSource, In, MoreThanOrEqual, Not, type EntityManager } from 'typeorm';
 import type { WorkspaceContext } from '../auth/decorators.js';
 import { Hearing } from '../database/entities.js';
 import { workspaceScope } from '../database/workspace-scope.js';
 
 export type HearingChanges = Partial<Pick<Hearing,
   'date' | 'session' | 'time' | 'court' | 'courtroom' | 'judge' | 'status' | 'assignedLawyerId'>>;
+
+/** Still to happen: dated `from` or later and not yet heard, adjourned or cancelled. */
+const upcoming = (from: string) => ({ status: 'SCHEDULED' as const, date: MoreThanOrEqual(from) });
 
 /** The ONLY place a Hearing query is built. */
 @Injectable()
@@ -39,6 +42,35 @@ export class HearingsRepository {
 
   find(ws: WorkspaceContext, id: string, tx: EntityManager = this.db.manager) {
     return tx.findOneBy(Hearing, { id, ...workspaceScope(ws) });
+  }
+
+  /** Reads the latest version and blocks other changes to it until the transaction ends. */
+  findForUpdate(ws: WorkspaceContext, id: string, tx: EntityManager) {
+    return tx.findOne(Hearing, { where: { id, ...workspaceScope(ws) }, lock: { mode: 'pessimistic_write' } });
+  }
+
+  listForCaseForUpdate(ws: WorkspaceContext, caseId: string, tx: EntityManager) {
+    return tx.find(Hearing, { where: { caseId, ...workspaceScope(ws) }, lock: { mode: 'pessimistic_write' } });
+  }
+
+  listUpcomingForUpdate(ws: WorkspaceContext, assignedLawyerId: string, from: string, tx: EntityManager) {
+    return tx.find(Hearing, { where: { assignedLawyerId, ...upcoming(from), ...workspaceScope(ws) }, lock: { mode: 'pessimistic_write' } });
+  }
+
+  async countUpcomingByLawyer(ws: WorkspaceContext, from: string) {
+    const rows = await this.db.getRepository(Hearing)
+      .createQueryBuilder('hearing')
+      .select('hearing.assignedLawyerId', 'lawyer')
+      .addSelect('COUNT(*)', 'count')
+      .where({ ...workspaceScope(ws), ...upcoming(from) })
+      .groupBy('hearing.assignedLawyerId')
+      .getRawMany<{ lawyer: string; count: string }>();
+    return new Map(rows.map((r) => [r.lawyer, Number(r.count)]));
+  }
+
+  /** Is the same matter already listed for this date and court? */
+  existsListing(ws: WorkspaceContext, caseIds: string[], date: string, court: string, tx: EntityManager) {
+    return tx.existsBy(Hearing, { caseId: In(caseIds), date, court, ...workspaceScope(ws) });
   }
 
   async create(ws: WorkspaceContext, data: HearingChanges & Pick<Hearing, 'caseId'>, tx: EntityManager) {

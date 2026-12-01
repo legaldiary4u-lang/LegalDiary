@@ -2,11 +2,9 @@ import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@
 import { Reflector } from '@nestjs/core';
 import { AuthGuard } from '@nestjs/passport';
 import { DataSource } from 'typeorm';
-import { ChamberMember } from '../database/entities.js';
 import { IS_PUBLIC, NO_WORKSPACE, PERMISSION_KEY, WorkspaceContext, type AuthUser } from './decorators.js';
 import { can, type Permission } from './permissions.js';
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { resolveWorkspace } from './workspace-resolver.js';
 
 @Injectable()
 export class JwtAuthGuard extends AuthGuard('jwt') {
@@ -34,20 +32,7 @@ export class WorkspaceGuard implements CanActivate {
 
     const req = ctx.switchToHttp().getRequest();
     const user: AuthUser = req.user;
-    const header = String(req.headers['x-workspace'] ?? '').trim();
-
-    let workspace: WorkspaceContext;
-    if (header === 'personal') {
-      workspace = { type: 'PERSONAL', userId: user.id, chamberId: null, role: null };
-    } else if (header.startsWith('chamber:') && UUID.test(header.slice(8))) {
-      const chamberId = header.slice(8);
-      const member = await this.db.getRepository(ChamberMember).findOneBy({ chamberId, userId: user.id });
-      if (!member) throw new ForbiddenException('Not a member of this chamber');
-      workspace = { type: 'CHAMBER', userId: user.id, chamberId, role: member.role };
-    } else {
-      throw new ForbiddenException('Missing or invalid X-Workspace header');
-    }
-    req.workspace = workspace;
+    req.workspace = await resolveWorkspace(this.db.manager, user.id, String(req.headers['x-workspace'] ?? '').trim());
     return true;
   }
 }

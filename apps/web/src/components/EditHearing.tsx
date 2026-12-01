@@ -1,12 +1,19 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { api, type Hearing } from '@/lib/api';
+import { AssigneeSelect } from '@/components/AssigneeSelect';
+import type { Hearing } from '@/lib/api';
 import { useDiary } from '@/lib/diary';
+import { useMembers } from '@/lib/members';
+import { useApi, useWorkspace } from '@/lib/workspace';
 
 const inputCls = 'w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100';
 
 export function EditHearing({ hearing, onClose }: { hearing: Hearing; onClose(): void }) {
   const { bump } = useDiary();
+  const api = useApi();
+  const { current, can } = useWorkspace();
+  const { members } = useMembers();
+  const [assignee, setAssignee] = useState(hearing.assignedLawyerId);
   const [date, setDate] = useState(hearing.date.slice(0, 10));
   const [court, setCourt] = useState(hearing.court);
   const [courtroom, setCourtroom] = useState(hearing.courtroom ?? '');
@@ -29,6 +36,8 @@ export function EditHearing({ hearing, onClose }: { hearing: Hearing; onClose():
       await api(`/hearings/${hearing.id}`, { method: 'PATCH', body: {
         date, court: court.trim(), session, status,
         time: time || null, courtroom: courtroom.trim() || null, judge: judge.trim() || null,
+        // Sent only when changed: reassigning needs its own permission.
+        ...(assignee && assignee !== hearing.assignedLawyerId ? { assignedLawyerId: assignee } : {}),
       } });
       bump(); onClose();
     } catch (err) { setError(err instanceof Error ? err.message : 'Failed to save'); }
@@ -56,6 +65,12 @@ export function EditHearing({ hearing, onClose }: { hearing: Hearing; onClose():
           <label className="text-sm">Time<input type="time" className={inputCls} value={time} onChange={(e) => setTime(e.target.value)} /></label>
           <label className="text-sm">Courtroom<input className={inputCls} value={courtroom} onChange={(e) => setCourtroom(e.target.value)} /></label>
           <label className="text-sm">Judge<input className={inputCls} value={judge} onChange={(e) => setJudge(e.target.value)} /></label>
+          {current.chamberId && (
+            <div className="col-span-2">
+              <AssigneeSelect members={members} value={assignee} onChange={setAssignee} current={hearing.assignedLawyer} disabled={!can('hearing:reassign')} />
+              {!can('hearing:reassign') && <p className="mt-1 text-xs text-stone-500">Only a Partner can change the lawyer.</p>}
+            </div>
+          )}
         </div>
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
         <div className="flex justify-end gap-2">

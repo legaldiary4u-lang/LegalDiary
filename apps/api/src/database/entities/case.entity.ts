@@ -15,4 +15,5 @@ export class Case extends UuidEntity {
   @Column(optionalText) caseNumber: string | null;
   @Column(optionalText) court: string | null;
   @Column(id) createdById: string;
+  @Column(id) updatedById: string;
 }

@@ -1,10 +1,13 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { api, type Case, type Hearing } from '@/lib/api';
+import { AssigneeSelect } from '@/components/AssigneeSelect';
+import type { Case, Hearing } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
 import { useDiary } from '@/lib/diary';
+import { useMembers } from '@/lib/members';
+import { useApi, useWorkspace } from '@/lib/workspace';
 
 const inputCls = 'w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100';
-const LAST_COURT = 'diary.lastCourt';
 
 export function QuickAdd() {
   const { quickAddOpen, setQuickAddOpen } = useDiary();
@@ -22,8 +25,13 @@ export function QuickAdd() {
   return quickAddOpen ? <QuickAddForm /> : null;
 }
 
-function readLastCourt() {
-  try { return localStorage.getItem(LAST_COURT) ?? ''; } catch { return ''; }
+/** Remembered per user and workspace, so one diary never pre-fills another. */
+const lastCourtKey = (userId: string, workspace: string) => `diary.lastCourt.${userId}.${workspace}`;
+function readLastCourt(key: string) {
+  try {
+    localStorage.removeItem('diary.lastCourt'); // Earlier versions shared one value.
+    return localStorage.getItem(key) ?? '';
+  } catch { return ''; }
 }
 
 function QuickAddForm() {
@@ -32,7 +40,15 @@ function QuickAddForm() {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Case[]>([]);
   const [picked, setPicked] = useState<Case | null>(null);
-  const [court, setCourt] = useState(readLastCourt);
+  const api = useApi();
+  const { me } = useAuth();
+  const { current } = useWorkspace();
+  const { members } = useMembers();
+  const courtKey = lastCourtKey(me!.id, current.id);
+  const [court, setCourt] = useState(() => readLastCourt(courtKey));
+  const [chosen, setChosen] = useState('');
+  // Yourself, if you can be assigned; a clerk has to choose.
+  const assignee = chosen || (members?.some((m) => m.userId === me!.id && m.canBeAssigned) ? me!.id : '');
   const [courtroom, setCourtroom] = useState('');
   const [judge, setJudge] = useState('');
   const [session, setSession] = useState<Hearing['session']>('UNSPECIFIED');
@@ -49,7 +65,7 @@ function QuickAddForm() {
       api<Case[]>(`/cases?q=${encodeURIComponent(query.trim())}`).then(setResults).catch(() => setResults([]));
     }, 150);
     return () => clearTimeout(t);
-  }, [query, picked]);
+  }, [api, query, picked]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setQuickAddOpen(false); };
@@ -64,14 +80,17 @@ function QuickAddForm() {
     setError('');
     if (!picked && !query.trim()) return setError('Choose or type a case');
     if (!court.trim()) return setError('Court is required');
+    // Checked before a new case is created, so a refused hearing leaves none behind.
+    if (current.chamberId && !assignee) return setError('Choose the assigned lawyer');
     setSaving(true);
     try {
       const c = picked ?? (await api<Case>('/cases', { method: 'POST', body: { title: query.trim(), court: court.trim() } }));
       await api('/hearings', { method: 'POST', body: {
         caseId: c.id, date: hearingDate, court: court.trim(), session,
+        ...(current.chamberId ? { assignedLawyerId: assignee } : {}),
         ...(time ? { time } : {}), ...(courtroom.trim() ? { courtroom: courtroom.trim() } : {}), ...(judge.trim() ? { judge: judge.trim() } : {}),
       } });
-      try { localStorage.setItem(LAST_COURT, court.trim()); } catch { /* ignore */ }
+      try { localStorage.setItem(courtKey, court.trim()); } catch { /* ignore */ }
       setDate(hearingDate); bump(); setQuickAddOpen(false);
     } catch (err) { setError(err instanceof Error ? err.message : 'Failed to save'); }
     finally { setSaving(false); }
@@ -82,7 +101,10 @@ function QuickAddForm() {
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-4 pt-[10vh]" onMouseDown={(e) => e.target === e.currentTarget && setQuickAddOpen(false)}>
       <form onSubmit={save} role="dialog" aria-label="Add hearing date" className="w-full max-w-lg space-y-4 rounded-xl bg-white p-5 shadow-xl dark:bg-stone-950">
-        <h2 className="text-lg font-semibold">Add hearing date</h2>
+        <div>
+          <h2 className="text-lg font-semibold">Add hearing date</h2>
+          <p className="text-sm text-stone-500">Adding to: <span className="font-medium">{current.label}</span></p>
+        </div>
         <div className="grid grid-cols-2 gap-3">
           <label className="col-span-2 text-sm">Case
             <div className="relative">
@@ -108,6 +130,7 @@ function QuickAddForm() {
           <label className="text-sm">Time (optional)<input type="time" className={inputCls} value={time} onChange={(e) => setTime(e.target.value)} /></label>
           <label className="text-sm">Courtroom<input className={inputCls} value={courtroom} onChange={(e) => setCourtroom(e.target.value)} /></label>
           <label className="text-sm">Judge<input className={inputCls} value={judge} onChange={(e) => setJudge(e.target.value)} /></label>
+          {current.chamberId && <div className="col-span-2"><AssigneeSelect members={members} value={assignee} onChange={setChosen} /></div>}
         </div>
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
         <div className="flex justify-end gap-2">

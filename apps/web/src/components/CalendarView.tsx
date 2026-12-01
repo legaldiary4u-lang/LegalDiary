@@ -1,14 +1,15 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { api } from '@/lib/api';
 import { fromISO, pad, today, toISO } from '@/lib/dates';
 import { useDiary } from '@/lib/diary';
+import { useApi } from '@/lib/workspace';
 
 const HEAVY = 4; // hearings in a day considered "heavily booked"
 
 export function CalendarView() {
   const { date, setDate, version } = useDiary();
+  const api = useApi();
   const router = useRouter();
   const [cursor, setCursor] = useState(() => { const d = fromISO(date); return { y: d.getFullYear(), m: d.getMonth() }; });
   const [counts, setCounts] = useState<Record<string, number> | null>(null);
@@ -21,7 +22,7 @@ export function CalendarView() {
       .then((r) => live && (setCounts(Object.fromEntries(r.map((x) => [x.date, x.count]))), setError('')))
       .catch((e) => live && setError(e.message));
     return () => { live = false; };
-  }, [month, version]);
+  }, [api, month, version]);
 
   const cells = useMemo(() => {
     const first = new Date(cursor.y, cursor.m, 1);

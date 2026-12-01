@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/lib/auth';
+import { pendingInvite } from '@/lib/invite';
 
 const inputCls = 'mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-700 dark:bg-stone-900';
 
@@ -22,7 +23,8 @@ export function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
   const [busy, setBusy] = useState(false);
   const isSignup = mode === 'signup';
 
-  useEffect(() => { if (!loading && me) router.replace('/'); }, [me, loading, router]);
+  // Someone who arrived through an invite link returns to it; there is no other redirect target.
+  useEffect(() => { if (!loading && me) router.replace(pendingInvite.get() ? '/invite' : '/'); }, [me, loading, router]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setError('');

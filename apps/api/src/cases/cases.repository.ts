@@ -26,6 +26,16 @@ export class CasesRepository {
   find(ws: WorkspaceContext, id: string, tx: EntityManager = this.db.manager) {
     return tx.findOneBy(Case, { id, ...workspaceScope(ws) });
   }
+  findForUpdate(ws: WorkspaceContext, id: string, tx: EntityManager) {
+    return tx.findOne(Case, { where: { id, ...workspaceScope(ws) }, lock: { mode: 'pessimistic_write' } });
+  }
+  /** Keeps the case from being changed or deleted while a hearing is attached to it. */
+  findForShare(ws: WorkspaceContext, id: string, tx: EntityManager) {
+    return tx.findOne(Case, { where: { id, ...workspaceScope(ws) }, lock: { mode: 'pessimistic_read' } });
+  }
+  findByTitle(ws: WorkspaceContext, title: string, tx: EntityManager) {
+    return tx.find(Case, { where: { title, ...workspaceScope(ws) }, order: { createdAt: 'ASC' } });
+  }
   async create(ws: WorkspaceContext, data: CaseChanges, tx: EntityManager) {
     const repo = tx.getRepository(Case);
     const { id } = await repo.save(repo.create({
@@ -36,12 +46,13 @@ export class CasesRepository {
       ownerUserId: ws.type === 'PERSONAL' ? ws.userId : null,
       chamberId: ws.chamberId,
       createdById: ws.userId,
+      updatedById: ws.userId,
     }));
     // Re-read so the result carries every column, including database defaults.
     return tx.findOneByOrFail(Case, { id, ...workspaceScope(ws) });
   }
   async update(ws: WorkspaceContext, id: string, data: CaseChanges, tx: EntityManager) {
-    await tx.update(Case, { id, ...workspaceScope(ws) }, { ...data, updatedAt: new Date() });
+    await tx.update(Case, { id, ...workspaceScope(ws) }, { ...data, updatedById: ws.userId, updatedAt: new Date() });
   }
   async delete(ws: WorkspaceContext, id: string, tx: EntityManager) {
     await tx.delete(Case, { id, ...workspaceScope(ws) });

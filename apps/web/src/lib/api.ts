@@ -65,22 +65,72 @@ export const session = {
   forget() { accessToken = null; refreshing = null; },
 };
 
-export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}, retry = true): Promise<T> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json', 'X-Workspace': 'personal' };
+interface RequestOptions { method?: string; body?: unknown }
+
+/** `workspace` becomes the X-Workspace header. Without one, only the routes that belong to no workspace work. */
+async function request<T>(workspace: string | null, path: string, init: RequestOptions, retry = true): Promise<T> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (workspace) headers['X-Workspace'] = workspace;
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
   const res = await fetch(`${BASE}${path}`, { method: init.method ?? 'GET', headers, body: init.body === undefined ? undefined : JSON.stringify(init.body) });
   if (res.status === 401 && retry) {
-    if (await session.refresh()) return api<T>(path, init, false);
+    if (await session.refresh()) return request<T>(workspace, path, init, false);
     sessionEnded();
   }
   return read<T>(res);
 }
 
-export interface Case { id: string; title: string; caseNumber: string | null; court: string | null }
+/** For routes outside any workspace: who am I, create a chamber, accept an invite. */
+export const api = <T,>(path: string, init: RequestOptions = {}) => request<T>(null, path, init);
+
+export type Api = <T>(path: string, init?: RequestOptions) => Promise<T>;
+
+/** A client tied to one workspace, so a chain of calls can never be split across two. */
+export const workspaceApi = (workspace: string): Api =>
+  <T,>(path: string, init: RequestOptions = {}) => request<T>(workspace, path, init);
+
+export type ChamberRole = 'PARTNER' | 'ASSOCIATE' | 'CLERK';
+export const ROLE_LABEL: Record<ChamberRole, string> = { PARTNER: 'Partner', ASSOCIATE: 'Associate', CLERK: 'Clerk' };
+
+/** Granted by the API; the web app never decides what a role may do. */
+export type Permission =
+  | 'case:create' | 'case:read' | 'case:update' | 'case:delete'
+  | 'hearing:create' | 'hearing:read' | 'hearing:update' | 'hearing:delete'
+  | 'hearing:assign' | 'hearing:reassign' | 'hearing:duplicate'
+  | 'audit:read' | 'member:read' | 'member:manage' | 'chamber:delete';
+
+export interface Person { id: string; name: string }
+export interface Membership { chamberId: string; chamberName: string; role: ChamberRole; permissions: Permission[] }
+export interface Me {
+  id: string; name: string; email: string; subscriptionTier: 'FREE' | 'PREMIUM';
+  personalPermissions: Permission[]; memberships: Membership[];
+}
+export interface Member {
+  userId: string; name: string; email: string; role: ChamberRole; joinedAt: string;
+  canBeAssigned: boolean; upcomingHearings: number;
+}
+export interface Invite { id: string; email: string; role: ChamberRole; expiresAt: string; expired: boolean; invitedBy: Person | null }
+
+export interface Case {
+  id: string; title: string; caseNumber: string | null; court: string | null;
+  updatedAt: string; updatedBy: Person | null;
+}
 export interface Hearing {
   id: string; caseId: string; date: string; session: 'UNSPECIFIED' | 'MORNING' | 'AFTERNOON'; time: string | null;
   court: string; courtroom: string | null; judge: string | null;
   status: 'SCHEDULED' | 'HEARD' | 'ADJOURNED' | 'CANCELLED';
   case: { id: string; title: string; caseNumber: string | null };
-  updatedAt: string;
+  assignedLawyerId: string; assignedLawyer: Person | null;
+  updatedAt: string; updatedBy: Person | null;
+}
+export interface AuditEntry {
+  id: string; entity: 'Case' | 'Hearing' | 'Chamber' | 'ChamberMember' | 'ChamberInvite'; entityId: string;
+  action: 'CREATE' | 'UPDATE' | 'DELETE' | 'REASSIGN';
+  before: Record<string, unknown> | null; after: Record<string, unknown> | null;
+  createdAt: string; user: Person | null;
+}
+export interface AuditList {
+  items: AuditEntry[];
+  /** User names and case titles for the ids inside the entries. */
+  names: Record<string, string>; cases: Record<string, string>;
 }

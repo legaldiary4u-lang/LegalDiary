@@ -1,9 +1,12 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { CopyHearing, useCopyTargets } from '@/components/CopyHearing';
 import { EditHearing } from '@/components/EditHearing';
-import { api, type Hearing } from '@/lib/api';
-import { addDays, fmtLong, today } from '@/lib/dates';
+import { HistoryDialog } from '@/components/HistoryDialog';
+import type { Hearing } from '@/lib/api';
+import { addDays, fmtDay, fmtLong, fmtStamp, today } from '@/lib/dates';
 import { useDiary } from '@/lib/diary';
+import { useApi, useWorkspace } from '@/lib/workspace';
 
 const STATUS: Hearing['status'][] = ['SCHEDULED', 'HEARD', 'ADJOURNED', 'CANCELLED'];
 const SESSION_LABEL = { UNSPECIFIED: '', MORNING: 'Morning', AFTERNOON: 'Afternoon' } as const;
@@ -19,6 +22,11 @@ export function CauseList() {
   const [loaded, setLoaded] = useState<{ date: string; items: Hearing[] } | null>(null);
   const [error, setError] = useState('');
   const [editing, setEditing] = useState<Hearing | null>(null);
+  const [copying, setCopying] = useState<Hearing | null>(null);
+  const [history, setHistory] = useState<Hearing | null>(null);
+  const api = useApi();
+  const { current, can } = useWorkspace();
+  const canCopy = useCopyTargets().length > 0 && can('hearing:duplicate');
   // Treat data for another date as "still loading" instead of resetting state in an effect.
   const items = loaded?.date === date ? loaded.items : null;
 
@@ -28,7 +36,7 @@ export function CauseList() {
       .then((r) => { if (live) { setLoaded({ date, items: r }); setError(''); } })
       .catch((e) => live && setError(e.message));
     return () => { live = false; };
-  }, [date, version]);
+  }, [api, date, version]);
 
   async function setStatus(h: Hearing, status: Hearing['status']) {
     try { await api(`/hearings/${h.id}`, { method: 'PATCH', body: { status } }); bump(); } catch (e) { setError((e as Error).message); }
@@ -51,7 +59,7 @@ export function CauseList() {
       {items === null ? <p className="text-sm text-stone-500">Loading…</p> : items.length === 0 ? (
         <div className="rounded-lg border border-dashed border-stone-300 p-8 text-center dark:border-stone-700">
           <p className="text-stone-600 dark:text-stone-300">No hearings on this day — you’re free.</p>
-          <button onClick={() => setQuickAddOpen(true)} className="mt-3 text-sm font-medium text-indigo-600 hover:underline">Add a hearing</button>
+          {can('hearing:create') && <button onClick={() => setQuickAddOpen(true)} className="mt-3 text-sm font-medium text-indigo-600 hover:underline">Add a hearing</button>}
         </div>
       ) : (
         <ul className="space-y-3">
@@ -64,13 +72,21 @@ export function CauseList() {
                     {[h.case.caseNumber, h.court, h.courtroom && `Room ${h.courtroom}`, h.judge && `Hon. ${h.judge}`].filter(Boolean).join(' · ')}
                   </p>
                   <p className="mt-1 text-sm text-stone-500">{[SESSION_LABEL[h.session], h.time].filter(Boolean).join(' · ')}</p>
+                  {current.chamberId && (
+                    <>
+                      <p className="text-sm text-stone-600 dark:text-stone-300">Lawyer: {h.assignedLawyer?.name ?? 'Unknown'}</p>
+                      {h.updatedBy && <p className="text-xs text-stone-500">Last updated by {h.updatedBy.name} · {fmtStamp(h.updatedAt)}</p>}
+                    </>
+                  )}
                 </div>
                 <div className="flex items-center gap-2">
-                  <select value={h.status} onChange={(e) => setStatus(h, e.target.value as Hearing['status'])} aria-label="Status" className={`rounded-full border-0 px-3 py-1 text-xs font-medium ${badge[h.status]}`}>
+                  <select value={h.status} disabled={!can('hearing:update')} onChange={(e) => setStatus(h, e.target.value as Hearing['status'])} aria-label="Status" className={`rounded-full border-0 px-3 py-1 text-xs font-medium ${badge[h.status]}`}>
                     {STATUS.map((s) => <option key={s} value={s}>{s[0] + s.slice(1).toLowerCase()}</option>)}
                   </select>
-                  <button onClick={() => setEditing(h)} className="text-sm text-stone-500 hover:text-indigo-600">Edit</button>
-                  <button onClick={() => remove(h)} className="text-sm text-stone-500 hover:text-red-600">Delete</button>
+                  {can('hearing:update') && <button onClick={() => setEditing(h)} className="text-sm text-stone-500 hover:text-indigo-600">Edit</button>}
+                  {canCopy && <button onClick={() => setCopying(h)} className="text-sm text-stone-500 hover:text-indigo-600">Copy</button>}
+                  {can('audit:read') && <button onClick={() => setHistory(h)} className="text-sm text-stone-500 hover:text-indigo-600">History</button>}
+                  {can('hearing:delete') && <button onClick={() => remove(h)} className="text-sm text-stone-500 hover:text-red-600">Delete</button>}
                 </div>
               </div>
             </li>
@@ -78,6 +94,8 @@ export function CauseList() {
         </ul>
       )}
       {editing && <EditHearing key={editing.id} hearing={editing} onClose={() => setEditing(null)} />}
+      {copying && <CopyHearing key={copying.id} hearing={copying} onClose={() => setCopying(null)} />}
+      {history && <HistoryDialog path={`/hearings/${history.id}/history`} subtitle={`${history.case.title} · ${fmtDay(history.date)}`} onClose={() => setHistory(null)} />}
     </div>
   );
 }

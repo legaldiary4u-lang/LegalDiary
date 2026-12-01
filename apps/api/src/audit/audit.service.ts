@@ -4,8 +4,11 @@ import type { WorkspaceContext } from '../auth/decorators.js';
 import { AuditLog } from '../database/entities.js';
 import type { AuditAction } from '../database/enums.js';
 
+export type AuditEntity = 'Case' | 'Hearing' | 'Chamber' | 'ChamberMember' | 'ChamberInvite';
+
 export interface AuditEntry {
-  entity: 'Case' | 'Hearing';
+  entity: AuditEntity;
+  /** For a membership this is the member's user id. */
   entityId: string;
   hearingId?: string;
   action: AuditAction;

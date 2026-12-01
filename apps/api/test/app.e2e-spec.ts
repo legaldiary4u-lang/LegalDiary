@@ -188,7 +188,9 @@ describe('tenancy, roles, audit (e2e)', () => {
 
     it('chamber: clerk edits but cannot delete or reassign; partner can; audit shows who', async () => {
       const ws = `chamber:${chamberA}`;
-      const id = (await api().post('/hearings').set(as('clerkA', ws)).send(h(firmCase)).expect(201)).body.id;
+      // A clerk is never the assigned lawyer, so must choose one.
+      await api().post('/hearings').set(as('clerkA', ws)).send(h(firmCase)).expect(400);
+      const id = (await api().post('/hearings').set(as('clerkA', ws)).send(h(firmCase, '2026-12-05', { assignedLawyerId: ids.partnerA })).expect(201)).body.id;
       await api().patch(`/hearings/${id}`).set(as('clerkA', ws)).send({ courtroom: '12' }).expect(200);
       await api().patch(`/hearings/${id}`).set(as('clerkA', ws)).send({ assignedLawyerId: ids.assocA }).expect(403);
       await api().patch(`/hearings/${id}`).set(as('partnerA', ws)).send({ assignedLawyerId: ids.outsider }).expect(400);

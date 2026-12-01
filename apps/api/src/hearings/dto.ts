@@ -30,6 +30,13 @@ export class UpdateHearingDto {
   @present('assignedLawyerId') @IsUUID() assignedLawyerId?: string;
 }
 
+export class DuplicateHearingDto {
+  /** "personal" or "chamber:<uuid>", the same form as the X-Workspace header. */
+  @IsString() @MaxLength(60) target!: string;
+  /** Lawyer for the copy, in the target workspace. Needed when you cannot be assigned there. */
+  @IsOptional() @IsUUID() assignedLawyerId?: string;
+}
+
 export class ListHearingsQuery {
   @IsOptional() @Matches(DATE) date?: string;
   @IsOptional() @Matches(DATE) from?: string;

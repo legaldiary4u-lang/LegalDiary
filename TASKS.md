@@ -1,6 +1,6 @@
 # TASKS.md — Legal Case Diary & AI Summarizer MVP
 
-Status legend: `[ ]` todo · `[~]` in progress · `[x]` done. Each phase ships on its own ("land, then expand"). Don't start a phase until the previous one's exit criteria pass.
+Status legend: `[ ]` todo · `[~]` in progress · `[x]` done. Every task has an ID (`phase.position`; `F` for follow-ups). Use it when referring to a task; add new tasks at the end of a section and never renumber. Each phase ships on its own ("land, then expand"). Don't start a phase until the previous one's exit criteria pass.
 
 ## Decisions to confirm before Phase 1 (defaults chosen; change if wrong)
 - [ ] Stack: **NestJS custom backend** (**MySQL 8** + TypeORM, JWT auth, BullMQ/Redis, S3/MinIO) + Next.js frontend. Tenancy/roles enforced in the API (guards + scoped repositories). MySQL has no RLS, so isolation relies on the scoped repositories + e2e isolation tests. *(Changed from Postgres on 2026-11-29 at the owner's request.)*
@@ -12,61 +12,66 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done. Each phase ships o
 - [ ] Is a personal user allowed to exist without a chamber? (assumed yes)
 
 ## Phase 0 — Foundations
-- [x] npm-workspaces monorepo: `apps/api` + `apps/web` (Next.js); docker-compose written but untested (Docker not installed locally — dev uses a project-local MySQL on :3307 in `/opt/homebrew/var/legal-diary-mysql`; `npm run db:start` / `db:stop`)
-- [x] API bootstrap: config validation, pino logger w/ redaction, global ValidationPipe, exception filter, Helmet, CORS, throttler, Swagger, health check
-- [x] CI: lint + typecheck + unit + e2e (against test MySQL)
-- [x] TypeORM entities + migrations: users, chambers, chamber_members, cases, hearings, audit_logs (CHECK: exactly one of owner_user_id / chamber_id)
-- [x] Auth module: signup/login, argon2 hashing, JWT access + rotating refresh, email verification stub
-- [x] Permissions: `permissions.ts` matrix, JwtAuthGuard, WorkspaceGuard, RolesGuard, scoped repository base
-- [x] Audit: transactional audit writer + append-only DB grants
-- [x] **Exit:** e2e tests prove cross-tenant access fails (personal↔personal, chamber↔chamber, non-member) and each role's permissions match the matrix
+- [x] **0.1** npm-workspaces monorepo: `apps/api` + `apps/web` (Next.js); docker-compose written but untested (Docker not installed locally — dev uses a project-local MySQL on :3307 in `/opt/homebrew/var/legal-diary-mysql`; `npm run db:start` / `db:stop`)
+- [x] **0.2** API bootstrap: config validation, pino logger w/ redaction, global ValidationPipe, exception filter, Helmet, CORS, throttler, Swagger, health check
+- [x] **0.3** CI: lint + typecheck + unit + e2e (against test MySQL)
+- [x] **0.4** TypeORM entities + migrations: users, chambers, chamber_members, cases, hearings, audit_logs (CHECK: exactly one of owner_user_id / chamber_id)
+- [x] **0.5** Auth module: signup/login, argon2 hashing, JWT access + rotating refresh, email verification stub
+- [x] **0.6** Permissions: `permissions.ts` matrix, JwtAuthGuard, WorkspaceGuard, RolesGuard, scoped repository base
+- [x] **0.7** Audit: transactional audit writer + append-only DB grants
+- [x] **0.8** **Exit:** e2e tests prove cross-tenant access fails (personal↔personal, chamber↔chamber, non-member) and each role's permissions match the matrix
 
 ## Phase 1 — LAND: Personal diary (single user, no chambers, no money)
-- [x] Case CRUD (title, court, courtroom, judge, status)
-- [x] Hearing CRUD, Daily Cause List (US1 personal only)
-- [x] Persistent "+" quick-add: date picker, case autocomplete, <5s flow (US5)
-- [x] Monthly availability calendar, green/red (US6)
-- [x] Edit-hearing form (reschedule; null clears time/courtroom/judge)
-- [x] UI verified in headless Chromium: signup, quick-add, autocomplete, `n` shortcut, edit, calendar, case list, delete, reload, sign-out; no console errors
-- [ ] **Exit:** a lawyer can run their real diary for a week (needs a human trial)
-- [x] Follow-up: move web tokens from localStorage to httpOnly cookies (refresh token in the cookie, access token in memory)
-- [ ] Follow-up: commit the Playwright UI test into the repo + CI *(deferred 2026-11-30 at the owner's request)*
+- [x] **1.1** Case CRUD (title, court, courtroom, judge, status)
+- [x] **1.2** Hearing CRUD, Daily Cause List (US1 personal only)
+- [x] **1.3** Persistent "+" quick-add: date picker, case autocomplete, <5s flow (US5)
+- [x] **1.4** Monthly availability calendar, green/red (US6)
+- [x] **1.5** Edit-hearing form (reschedule; null clears time/courtroom/judge)
+- [x] **1.6** UI verified in headless Chromium: signup, quick-add, autocomplete, `n` shortcut, edit, calendar, case list, delete, reload, sign-out; no console errors
+- [x] **1.7** **Exit:** a lawyer can run their real diary for a week (needs a human trial) *(confirmed done by the owner, 2026-12-01; Phase 2 had been approved to start before it)*
+- [x] **1.8** Follow-up: move web tokens from localStorage to httpOnly cookies (refresh token in the cookie, access token in memory)
+- [ ] **1.9** Follow-up: commit the Playwright UI test into the repo + CI *(deferred 2026-11-30 at the owner's request; draft scripts for the personal and chamber flows saved on 2026-12-01 in `claude-docs/ui-scripts/`)*
 
 ## Phase 2 — Chambers & roles
-- [ ] Create chamber, invite members, roles Partner/Associate/Clerk (US3)
-- [ ] Workspace toggle Personal ↔ Chamber; separate cause list/directory/calendar (US1)
-- [ ] Role matrix enforced in guards + UI; MySQL has no RLS — defense in depth instead via a least-privilege app DB user and the e2e tenant-isolation suite (clerk: add/edit, no delete/reassign)
-- [ ] Duplicate-to-other-workspace action (US2) — copy only Title/Court/Judge/Date, never notes
-- [ ] Audit trail: transactional writes + DB trigger backstop to audit_logs; "Last updated by" UI; history view (US4)
-- [ ] Member removal flow (access revoked, history retained)
-- [ ] **Exit:** role matrix test suite green; audit log cannot be edited/deleted by any app role
+- [x] **2.1** Create chamber, invite members, roles Partner/Associate/Clerk (US3)
+- [x] **2.2** Workspace toggle Personal ↔ Chamber; separate cause list/directory/calendar (US1)
+- [x] **2.3** Role matrix enforced in guards + UI; MySQL has no RLS — defense in depth instead via a least-privilege app DB user and the e2e tenant-isolation suite (clerk: add/edit, no delete/reassign)
+- [x] **2.4** Duplicate-to-other-workspace action (US2) — copy only Title/Court/Judge/Date, never notes
+- [x] **2.5** Audit trail: transactional writes + DB trigger backstop to audit_logs; "Last updated by" UI; history view (US4)
+- [x] **2.6** Member removal flow (access revoked, history retained)
+- [x] **2.7** **Exit:** role matrix test suite green; audit log cannot be edited/deleted by any app role *(verified locally 2026-12-01 on a temporary MySQL; CI and the development database not yet)*
+
+## Follow-ups — Delivery setup (added 2026-12-01; can run alongside any phase, in this order)
+- [~] **F.1** Commit the Phase 2 work, push to a private GitHub repository and get the first CI run green *(repository: https://github.com/legaldiary4u-lang/LegalDiary.git, added as `origin` on 2026-12-01; access confirmed and push approved on condition that the repository is private, 2026-12-01; push held while GitHub still reports it as public)*
+- [ ] **F.2** Protect `main`: changes go through pull requests, and both CI jobs must pass
+- [ ] **F.3** Pre-commit hook that runs lint and typecheck
 
 ## Phase 3 — Conflict detection & bulk import
-- [ ] Conflict check across personal + chamber for same lawyer/time/different court (US7)
-- [ ] CSV/XLSX drag-drop import: column mapping, row-level validation report, dry run, then commit (US8)
-- [ ] Import writes audit entries; idempotent re-upload (dedupe key)
+- [ ] **3.1** Conflict check across personal + chamber for same lawyer/time/different court (US7)
+- [ ] **3.2** CSV/XLSX drag-drop import: column mapping, row-level validation report, dry run, then commit (US8)
+- [ ] **3.3** Import writes audit entries; idempotent re-upload (dedupe key)
 
 ## Phase 4 — AI summarizer (free, metered, no payment yet)
-- [ ] Private S3/MinIO bucket, PDF upload (multipart, presigned or streamed) (size/page/type limits, virus scan hook)
-- [ ] BullMQ summarize job + status polling endpoint; strict 3-section schema: Ratio Decidendi / Precedents Cited / Final Verdict (US9)
-- [ ] Grounding: only uploaded text; each point cites page numbers; "not stated in document" fallback
-- [ ] Scanned-PDF detection (OCR or reject with message)
-- [ ] Usage metering: atomic counter, check-and-increment in one DB transaction (US10)
-- [ ] Disclaimer in UI; delete-after-N-days retention policy
-- [ ] **Exit:** eval set of 10 real judgments — zero fabricated citations
+- [ ] **4.1** Private S3/MinIO bucket, PDF upload (multipart, presigned or streamed) (size/page/type limits, virus scan hook)
+- [ ] **4.2** BullMQ summarize job + status polling endpoint; strict 3-section schema: Ratio Decidendi / Precedents Cited / Final Verdict (US9)
+- [ ] **4.3** Grounding: only uploaded text; each point cites page numbers; "not stated in document" fallback
+- [ ] **4.4** Scanned-PDF detection (OCR or reject with message)
+- [ ] **4.5** Usage metering: atomic counter, check-and-increment in one DB transaction (US10)
+- [ ] **4.6** Disclaimer in UI; delete-after-N-days retention policy
+- [ ] **4.7** **Exit:** eval set of 10 real judgments — zero fabricated citations
 
 ## Phase 5 — Monetization
-- [ ] Razorpay subscriptions + webhook (signature verified, idempotent) → `subscription_tier`
-- [ ] Payments table, billing history, cancel/downgrade handling
-- [ ] Paywall modal when free limit hit (US10)
-- [ ] Ad slots rendered only for Free tier (US11); fixed-size, no third-party scripts initially
-- [ ] **Exit:** upgrade → limits lifted → cancel → reverts, all tested with sandbox
+- [ ] **5.1** Razorpay subscriptions + webhook (signature verified, idempotent) → `subscription_tier`
+- [ ] **5.2** Payments table, billing history, cancel/downgrade handling
+- [ ] **5.3** Paywall modal when free limit hit (US10)
+- [ ] **5.4** Ad slots rendered only for Free tier (US11); fixed-size, no third-party scripts initially
+- [ ] **5.5** **Exit:** upgrade → limits lifted → cancel → reverts, all tested with sandbox
 
 ## Phase 6 — Hardening / launch
-- [ ] Privacy policy, ToS, DPDP Act consent, data export & account deletion
-- [ ] Rate limiting, error monitoring, backups + restore drill
-- [ ] Accessibility pass, desktop browser matrix
-- [ ] Legal review of ad content rules (Bar Council of India advertising restrictions)
+- [ ] **6.1** Privacy policy, ToS, DPDP Act consent, data export & account deletion
+- [ ] **6.2** Rate limiting, error monitoring, backups + restore drill
+- [ ] **6.3** Accessibility pass, desktop browser matrix
+- [ ] **6.4** Legal review of ad content rules (Bar Council of India advertising restrictions)
 
 ## Out of scope for MVP
 Mobile apps, court-website scraping/e-Courts sync, notifications/reminders, multi-chamber membership UI polish, ad-network integration.
