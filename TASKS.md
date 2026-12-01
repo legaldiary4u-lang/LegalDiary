@@ -18,7 +18,7 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done. Every task has an 
 - [x] **0.4** TypeORM entities + migrations: users, chambers, chamber_members, cases, hearings, audit_logs (CHECK: exactly one of owner_user_id / chamber_id)
 - [x] **0.5** Auth module: signup/login, argon2 hashing, JWT access + rotating refresh, email verification stub
 - [x] **0.6** Permissions: `permissions.ts` matrix, JwtAuthGuard, WorkspaceGuard, RolesGuard, scoped repository base
-- [x] **0.7** Audit: transactional audit writer + append-only DB grants
+- [x] **0.7** Audit: transactional audit writer + append-only DB grants *(the grant scripts were removed on 2026-12-01; the append-only triggers remain, but nothing now sets up a limited database user)*
 - [x] **0.8** **Exit:** e2e tests prove cross-tenant access fails (personal↔personal, chamber↔chamber, non-member) and each role's permissions match the matrix
 
 ## Phase 1 — LAND: Personal diary (single user, no chambers, no money)
@@ -39,7 +39,7 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done. Every task has an 
 - [x] **2.4** Duplicate-to-other-workspace action (US2) — copy only Title/Court/Judge/Date, never notes
 - [x] **2.5** Audit trail: transactional writes + DB trigger backstop to audit_logs; "Last updated by" UI; history view (US4)
 - [x] **2.6** Member removal flow (access revoked, history retained)
-- [x] **2.7** **Exit:** role matrix test suite green; audit log cannot be edited/deleted by any app role *(verified locally 2026-12-01 on a temporary MySQL; CI and the development database not yet)*
+- [x] **2.7** **Exit:** role matrix test suite green; audit log cannot be edited/deleted by any app role *(verified 2026-12-01 on a temporary MySQL, with the grant scripts that were removed later that day; the development database was migrated and tested, but its user has full rights; CI not yet)*
 
 ## Follow-ups — Delivery setup (added 2026-12-01; can run alongside any phase, in this order)
 - [x] **F.1** Commit and push to GitHub *(done 2026-12-01: public repository https://github.com/legaldiary4u-lang/LegalDiary, pushed without the CI file; the owner deferred CI, now F.4)*

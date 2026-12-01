@@ -19,7 +19,7 @@
 
 ## What's next
 
-1. **Try Phase 2 on the current development database.** Back it up, then run `npm run dev:api` (applies pending migrations, if its database user may change the schema) and `npm run dev:web`. With a limited database user, run `./scripts/setup-local-db.sh` first.
+1. **Try Phase 2 on the current development database.** Back it up, then run `npm run dev:api` (applies pending migrations, if its database user may change the schema) and `npm run dev:web`.
 2. **F.2, F.3: delivery setup** (protect `main`, pre-commit hook). CI on GitHub (**F.4**) is deferred.
 3. **1.9: UI test in repo and CI** (deferred). It is the last open task in Phase 1.
 4. **Confirm the 7 open decisions** (listed at the bottom) before starting Phase 3, which relies on the hearing time and assigned lawyer.
@@ -33,7 +33,7 @@
 - ✅ **0.4** Database schema and first migration
 - ✅ **0.5** Login and signup
 - ✅ **0.6** Permissions and workspace guards
-- ✅ **0.7** Audit log writer
+- ✅ **0.7** Audit log writer (permission scripts since removed)
 - ✅ **0.8** Exit check: tenant isolation and role tests
 
 ### Phase 1 — Personal diary (8/9)
@@ -54,7 +54,7 @@
 - ✅ **2.4** Duplicate to other workspace
 - ✅ **2.5** Audit history and "Last updated by"
 - ✅ **2.6** Member removal
-- ✅ **2.7** Exit check: role tests pass, audit log tamper-proof
+- ✅ **2.7** Exit check: role tests pass, audit log tamper-proof (permission scripts since removed)
 
 ### Follow-ups — Delivery setup (1/4)
 - ✅ **F.1** Commit and push to GitHub
