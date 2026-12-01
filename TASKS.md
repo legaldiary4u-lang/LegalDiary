@@ -42,7 +42,7 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done. Every task has an 
 - [x] **2.7** **Exit:** role matrix test suite green; audit log cannot be edited/deleted by any app role *(verified locally 2026-12-01 on a temporary MySQL; CI and the development database not yet)*
 
 ## Follow-ups — Delivery setup (added 2026-12-01; can run alongside any phase, in this order)
-- [~] **F.1** Commit the Phase 2 work, push to a private GitHub repository and get the first CI run green *(repository: https://github.com/legaldiary4u-lang/LegalDiary.git, added as `origin` on 2026-12-01; access confirmed and push approved on condition that the repository is private, 2026-12-01; push held while GitHub still reports it as public)*
+- [~] **F.1** Commit the Phase 2 work, push to the GitHub repository and get the first CI run green *(repository: https://github.com/legaldiary4u-lang/LegalDiary.git, added as `origin` on 2026-12-01; owner decided on 2026-12-01 to keep the repository public; blocked: GitHub rejected the push because the saved token lacks the `workflow` permission needed for `.github/workflows/ci.yml`)*
 - [ ] **F.2** Protect `main`: changes go through pull requests, and both CI jobs must pass
 - [ ] **F.3** Pre-commit hook that runs lint and typecheck
 
