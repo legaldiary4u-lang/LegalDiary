@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { DataSource, Like, type EntityManager } from 'typeorm';
+import { DataSource, In, Like, type EntityManager } from 'typeorm';
 import type { WorkspaceContext } from '../auth/decorators.js';
 import { Case } from '../database/entities.js';
 import { workspaceScope } from '../database/workspace-scope.js';
@@ -35,6 +35,17 @@ export class CasesRepository {
   }
   findByTitle(ws: WorkspaceContext, title: string, tx: EntityManager) {
     return tx.find(Case, { where: { title, ...workspaceScope(ws) }, order: { createdAt: 'ASC' } });
+  }
+  /** Cases whose number or title is among those given, oldest first. */
+  findByNumbersOrTitles(ws: WorkspaceContext, numbers: string[], titles: string[], tx: EntityManager) {
+    const scope = workspaceScope(ws);
+    // Array entries are OR-ed, so EVERY branch must repeat the workspace scope.
+    const where = [
+      ...(numbers.length ? [{ ...scope, caseNumber: In(numbers) }] : []),
+      ...(titles.length ? [{ ...scope, title: In(titles) }] : []),
+    ];
+    // An empty list of branches would match every case there is.
+    return where.length ? tx.find(Case, { where, order: { createdAt: 'ASC' } }) : Promise.resolve([]);
   }
   async create(ws: WorkspaceContext, data: CaseChanges, tx: EntityManager) {
     const repo = tx.getRepository(Case);

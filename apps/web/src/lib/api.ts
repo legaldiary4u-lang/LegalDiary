@@ -69,10 +69,13 @@ interface RequestOptions { method?: string; body?: unknown }
 
 /** `workspace` becomes the X-Workspace header. Without one, only the routes that belong to no workspace work. */
 async function request<T>(workspace: string | null, path: string, init: RequestOptions, retry = true): Promise<T> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  // A file upload is sent as it is: the browser sets its content type, with the boundary between the parts.
+  const upload = init.body instanceof FormData ? init.body : null;
+  const headers: Record<string, string> = upload ? {} : { 'Content-Type': 'application/json' };
   if (workspace) headers['X-Workspace'] = workspace;
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
-  const res = await fetch(`${BASE}${path}`, { method: init.method ?? 'GET', headers, body: init.body === undefined ? undefined : JSON.stringify(init.body) });
+  const body = upload ?? (init.body === undefined ? undefined : JSON.stringify(init.body));
+  const res = await fetch(`${BASE}${path}`, { method: init.method ?? 'GET', headers, body });
   if (res.status === 401 && retry) {
     if (await session.refresh()) return request<T>(workspace, path, init, false);
     sessionEnded();
@@ -96,7 +99,7 @@ export const ROLE_LABEL: Record<ChamberRole, string> = { PARTNER: 'Partner', ASS
 export type Permission =
   | 'case:create' | 'case:read' | 'case:update' | 'case:delete'
   | 'hearing:create' | 'hearing:read' | 'hearing:update' | 'hearing:delete'
-  | 'hearing:assign' | 'hearing:reassign' | 'hearing:duplicate'
+  | 'hearing:assign' | 'hearing:reassign' | 'hearing:duplicate' | 'import:run'
   | 'audit:read' | 'member:read' | 'member:manage' | 'chamber:delete';
 
 export interface Person { id: string; name: string }
@@ -122,6 +125,32 @@ export interface Hearing {
   case: { id: string; title: string; caseNumber: string | null };
   assignedLawyerId: string; assignedLawyer: Person | null;
   updatedAt: string; updatedBy: Person | null;
+}
+/** One side of a conflict. A diary you cannot open shows only when the lawyer is busy. */
+export type ConflictSide = Pick<Hearing, 'date' | 'session' | 'time'> & (
+  | { visible: true; hearingId: string; workspace: string; caseTitle: string; court: string }
+  | { visible: false }
+);
+export type Certainty = 'CONFIRMED' | 'POSSIBLE';
+export interface Conflict { certainty: Certainty; date: string; lawyer: Person | null; hearings: [ConflictSide, ConflictSide] }
+/** A conflict that a hearing not yet saved would cause. */
+export interface DraftClash { certainty: Certainty; hearing: ConflictSide }
+
+export type ImportField =
+  | 'title' | 'caseNumber' | 'date' | 'court' | 'courtroom' | 'judge' | 'session' | 'time' | 'status' | 'lawyerEmail';
+export type ImportMapping = Partial<Record<ImportField, number>>;
+export interface ImportInspection {
+  headers: string[]; sample: { row: number; cells: string[] }[]; rowCount: number; suggestedMapping: ImportMapping;
+}
+export interface ImportRow {
+  row: number; outcome: 'CREATE' | 'DUPLICATE' | 'ERROR'; errors: string[]; note?: string; newCase?: boolean;
+  title?: string; date?: string; court?: string; session?: Hearing['session']; time?: string | null; lawyer?: Person | null;
+  conflicts: DraftClash[]; fileConflicts: { row: number; certainty: Certainty }[];
+}
+export interface ImportReport {
+  token: string;
+  totals: { rows: number; create: number; duplicate: number; error: number; newCases: number; withConflicts: number };
+  rows: ImportRow[];
 }
 export interface AuditEntry {
   id: string; entity: 'Case' | 'Hearing' | 'Chamber' | 'ChamberMember' | 'ChamberInvite'; entityId: string;

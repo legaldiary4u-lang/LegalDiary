@@ -186,6 +186,22 @@ describe('tenancy, roles, audit (e2e)', () => {
       await api().get('/hearings').set(ws).expect(400);
     });
 
+    it('answers 400, not 500, to a date that does not exist or text the database cannot hold', async () => {
+      const ws = as('alice', 'personal');
+      const long = 'x'.repeat(192);
+      const id = (await api().post('/hearings').set(ws).send(h(aliceCase, '2096-02-29', { court: 'x'.repeat(191), judge: 'x'.repeat(191) })).expect(201)).body.id;
+      for (const bad of [{ date: '2026-02-30' }, { date: '2027-02-29' }, { court: long }, { judge: long }, { courtroom: 'x'.repeat(101) }]) {
+        await api().post('/hearings').set(ws).send({ ...h(aliceCase), ...bad }).expect(400);
+        await api().patch(`/hearings/${id}`).set(ws).send(bad).expect(400);
+      }
+      for (const query of ['date=2026-02-30', 'from=2026-02-01&to=2026-02-30']) await api().get(`/hearings?${query}`).set(ws).expect(400);
+      await api().post('/cases').set(ws).send({ title: 'x'.repeat(191), court: 'x'.repeat(191) }).expect(201);
+      for (const bad of [{ title: long }, { court: long }, { caseNumber: 'x'.repeat(101) }]) {
+        await api().post('/cases').set(ws).send({ title: 'ok', ...bad }).expect(400);
+        await api().patch(`/cases/${aliceCase}`).set(ws).send(bad).expect(400);
+      }
+    });
+
     it('chamber: clerk edits but cannot delete or reassign; partner can; audit shows who', async () => {
       const ws = `chamber:${chamberA}`;
       // A clerk is never the assigned lawyer, so must choose one.

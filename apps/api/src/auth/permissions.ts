@@ -7,6 +7,8 @@ export const PERMISSIONS = [
   'hearing:assign', 'hearing:reassign',
   // Copy a hearing out of this workspace into another one.
   'hearing:duplicate',
+  // Add cases and hearings in bulk from a file. A wrong import can only be undone by deleting.
+  'import:run',
   'audit:read', 'member:read', 'member:manage', 'chamber:delete',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];

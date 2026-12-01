@@ -3,7 +3,7 @@
 Web app for lawyers: dual-workspace case diary (Personal / Chamber) + premium AI judgment summarizer. Requirements and phases: [TASKS.md](TASKS.md). Progress summary: [STATUS.md](STATUS.md) (keep it current, see Task workflow section 5). Work phase by phase; do not build ahead of the current phase.
 
 ## Stack
-- **Backend:** NestJS (TypeScript strict) in `apps/api` — REST + OpenAPI (Swagger), MySQL 8, TypeORM, class-validator/zod DTO validation, Passport JWT auth (access + rotating refresh tokens; the refresh token travels only in the httpOnly `diary_refresh` cookie, the web app keeps the access token in memory, and every route that sets or reads the cookie uses `OriginGuard`), BullMQ + Redis for background jobs (AI summarization, imports), S3-compatible object storage for PDFs.
+- **Backend:** NestJS (TypeScript strict) in `apps/api` — REST + OpenAPI (Swagger), MySQL 8, TypeORM, class-validator/zod DTO validation, Passport JWT auth (access + rotating refresh tokens; the refresh token travels only in the httpOnly `diary_refresh` cookie, the web app keeps the access token in memory, and every route that sets or reads the cookie uses `OriginGuard`), BullMQ + Redis for background jobs (AI summarization), S3-compatible object storage for PDFs. Bulk import runs inside the request (at most 1,000 rows and 2 MB); no queue is installed until task 4.2.
 - **Frontend:** Next.js (App Router, TS, Tailwind) in `apps/web`, talks to the API only via a generated typed client from the OpenAPI spec.
 - **Integrations:** Razorpay (payments), Anthropic API (summaries).
 - Monorepo with npm workspaces. Local development uses MySQL installed on the machine. Nothing in the repo sets up Redis or S3-compatible storage.

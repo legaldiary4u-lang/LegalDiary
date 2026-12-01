@@ -1,73 +1,28 @@
 import type { INestApplication } from '@nestjs/common';
-import { DiscoveryModule, DiscoveryService, MetadataScanner } from '@nestjs/core';
-import { Test } from '@nestjs/testing';
+import { DiscoveryService, MetadataScanner } from '@nestjs/core';
 import { createHash } from 'node:crypto';
 import request from 'supertest';
-import { DataSource } from 'typeorm';
-import { AppModule } from '../src/app.module.js';
+import type { DataSource } from 'typeorm';
 import { AuditService } from '../src/audit/audit.service.js';
-import { AuthService } from '../src/auth/auth.service.js';
 import { IS_PUBLIC, NO_WORKSPACE, PERMISSION_KEY } from '../src/auth/decorators.js';
 import { CasesRepository } from '../src/cases/cases.repository.js';
-import { AuditLog, Case, Chamber, ChamberInvite, ChamberMember, Hearing, User } from '../src/database/entities.js';
+import { AuditLog, Case, Chamber, ChamberInvite, ChamberMember, Hearing } from '../src/database/entities.js';
 import type { ChamberRole } from '../src/database/enums.js';
-import { setupApp } from '../src/setup-app.js';
+import { chamber, FUTURE, harness, PAST } from './helpers.js';
 
 const byText = (a: unknown, b: unknown) => String(a).localeCompare(String(b));
 
 describe('chambers, invites, members, history and copy (e2e)', () => {
   let app: INestApplication;
   let db: DataSource;
-  const tok: Record<string, string> = {};
-  const ids: Record<string, string> = {};
-  const sfx = `p2-${Date.now()}`;
-  const email = (u: string) => `${u}-${sfx}@t.test`.toLowerCase();
-  const FUTURE = '2099-06-01';
-  const PAST = '2020-06-01';
+  const t = harness('p2');
+  const { ids, sfx, email, api, auth, as, seed, standard, newCase, newHearing, logsFor, breakAudit } = t;
 
-  const api = () => request(app.getHttpServer());
-  const auth = (u: string) => ({ Authorization: `Bearer ${tok[u]}` });
-  const as = (u: string, ws: string) => ({ ...auth(u), 'X-Workspace': ws });
-  const chamber = (id: string) => `chamber:${id}`;
-
-  /** Through the service, so the signup rate limit does not apply. */
-  async function user(key: string) {
-    tok[key] = (await app.get(AuthService).signup(key, email(key), 'correct-horse-battery')).accessToken;
-    ids[key] = (await db.getRepository(User).findOneByOrFail({ email: email(key) })).id;
-  }
-
-  /** A chamber seeded directly, so each test starts from known members. */
-  async function seed(members: [string, ChamberRole][]) {
-    const repo = db.getRepository(Chamber);
-    const { id } = await repo.save(repo.create({ name: `C-${sfx}`, adminUserId: ids[members[0][0]] }));
-    for (const [u, role] of members) await db.getRepository(ChamberMember).insert({ chamberId: id, userId: ids[u], role });
-    return id;
-  }
-  const standard = () => seed([['partner', 'PARTNER'], ['assoc', 'ASSOCIATE'], ['clerk', 'CLERK']]);
-
-  const newCase = async (u: string, ws: string, title = `Matter ${Math.random()}`, extra = {}) =>
-    (await api().post('/cases').set(as(u, ws)).send({ title, ...extra }).expect(201)).body as { id: string; title: string };
-  const newHearing = async (u: string, ws: string, caseId: string, extra = {}) =>
-    (await api().post('/hearings').set(as(u, ws)).send({ caseId, date: FUTURE, court: 'Delhi HC', ...extra }).expect(201)).body as { id: string };
   const memberRows = (chamberId: string) => db.getRepository(ChamberMember).findBy({ chamberId });
   const partnerCount = async (id: string) => (await memberRows(id)).filter((m) => m.role === 'PARTNER').length;
-  const logsFor = (chamberId: string) => db.getRepository(AuditLog).find({ where: { chamberId }, order: { createdAt: 'ASC' } });
-
-  /** Makes the n-th audit write from now fail. */
-  function breakAudit(nth: number) {
-    const audit = app.get(AuditService);
-    const real = audit.record.bind(audit);
-    let call = 0;
-    return vi.spyOn(audit, 'record').mockImplementation((...args) => (++call === nth ? Promise.reject(new Error('audit down')) : real(...args)));
-  }
 
   beforeAll(async () => {
-    const mod = await Test.createTestingModule({ imports: [AppModule, DiscoveryModule] }).compile();
-    app = mod.createNestApplication();
-    setupApp(app);
-    await app.init();
-    db = app.get(DataSource);
-    for (const u of ['partner', 'assoc', 'clerk', 'partner2', 'other', 'outsider', 'temp', 'invitee']) await user(u);
+    ({ app, db } = await t.start(['partner', 'assoc', 'clerk', 'partner2', 'other', 'outsider', 'temp', 'invitee']));
   });
   afterAll(() => app.close());
 
@@ -196,6 +151,16 @@ describe('chambers, invites, members, history and copy (e2e)', () => {
       const r = api()[method](path).set(as(u, ws));
       return body ? r.send(body) : r;
     };
+    /** A file upload to the import routes. A commit first needs the token from a dry run. */
+    const upload = async (step: 'inspect' | 'dry-run' | 'commit', u: string) => {
+      const file = Buffer.from(`Title,Date,Court\nImport ${Math.random()},01/06/2099,HC\n`);
+      const send = (path: string, who: string, fields: Record<string, string>) =>
+        api().post(`/imports/${path}`).set(as(who, ws)).field(fields).attach('file', file, 'diary.csv');
+      const fields: Record<string, string> = { mapping: '{"title":0,"date":1,"court":2}', defaultLawyerId: ids.assoc };
+      if (step === 'inspect') return send(step, u, {});
+      if (step === 'commit') fields.token = (await send('dry-run', 'partner', fields).expect(200)).body.token;
+      return send(step, u, fields);
+    };
     // [route, success status, Partner, Associate, Clerk, request]
     const ROUTES: [string, number, boolean, boolean, boolean, Send][] = [
       ['GET /cases', 200, true, true, true, async (u) => call('get', '/cases', u)],
@@ -217,6 +182,11 @@ describe('chambers, invites, members, history and copy (e2e)', () => {
       ['GET /members', 200, true, true, true, async (u) => call('get', '/members', u)],
       ['PATCH /members/:userId', 204, true, false, false, async (u) => call('patch', `/members/${await tempMember()}`, u, { role: 'ASSOCIATE' })],
       ['DELETE /members/:userId', 204, true, false, false, async (u) => call('delete', `/members/${await tempMember()}`, u)],
+      ['GET /conflicts', 200, true, true, true, async (u) => call('get', `/conflicts?from=${FUTURE}&to=${FUTURE}`, u)],
+      ['POST /conflicts/check', 200, true, true, true, async (u) => call('post', '/conflicts/check', u, { date: FUTURE, court: 'X', assignedLawyerId: ids.assoc })],
+      ['POST /imports/inspect', 200, true, false, false, (u) => upload('inspect', u)],
+      ['POST /imports/dry-run', 200, true, false, false, (u) => upload('dry-run', u)],
+      ['POST /imports/commit', 200, true, false, false, (u) => upload('commit', u)],
       ['GET /invites', 200, true, false, false, async (u) => call('get', '/invites', u)],
       ['POST /invites', 201, true, false, false, async (u) => call('post', '/invites', u, { email: email('outsider'), role: 'CLERK' })],
       ['DELETE /invites/:id', 204, true, false, false, async (u) => call('delete', `/invites/${await openInvite()}`, u)],

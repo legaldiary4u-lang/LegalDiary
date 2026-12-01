@@ -7,12 +7,12 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done. Every task has an 
 - [ ] ORM: **TypeORM** *(changed from Prisma on 2026-11-29 at the owner's request)*. Hosting/deploy target: TBD.
 - [ ] Payments: Razorpay (India-first). Stripe later if needed.
 - [ ] AI: Anthropic API, full-document-in-context (no vector DB) for ≤200-page PDFs. See Risks R5.
-- [ ] Hearings have a **time** (or session: morning/afternoon) and an **assigned lawyer** — PRD schema omits both but US6/US7 require them.
+- [x] Hearings have a **time** (or session: morning/afternoon) and an **assigned lawyer** — PRD schema omits both but US6/US7 require them. *(confirmed by the owner, 2026-12-01)*
 - [ ] Free-tier AI limit (e.g. 3 docs or 150 pages / month).
 - [ ] Is a personal user allowed to exist without a chamber? (assumed yes)
 
 ## Phase 0 — Foundations
-- [x] **0.1** npm-workspaces monorepo: `apps/api` + `apps/web` (Next.js); docker-compose written but untested (Docker not installed locally — dev uses a project-local MySQL on :3307 in `/opt/homebrew/var/legal-diary-mysql`; `npm run db:start` / `db:stop`)
+- [x] **0.1** npm-workspaces monorepo: `apps/api` + `apps/web` (Next.js); local MySQL for development (the untested Docker Compose file was removed on 2026-12-01; the older project-local MySQL on :3307 in `/opt/homebrew/var/legal-diary-mysql` still starts with `npm run db:start` / `db:stop`)
 - [x] **0.2** API bootstrap: config validation, pino logger w/ redaction, global ValidationPipe, exception filter, Helmet, CORS, throttler, Swagger, health check
 - [x] **0.3** CI: lint + typecheck + unit + e2e (against test MySQL) *(the workflow file is only on the owner's computer, not on GitHub; see F.4)*
 - [x] **0.4** TypeORM entities + migrations: users, chambers, chamber_members, cases, hearings, audit_logs (CHECK: exactly one of owner_user_id / chamber_id)
@@ -43,15 +43,15 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done. Every task has an 
 
 ## Follow-ups — Delivery setup (added 2026-12-01; can run alongside any phase, in this order)
 - [x] **F.1** Commit and push to GitHub *(done 2026-12-01: public repository https://github.com/legaldiary4u-lang/LegalDiary, pushed without the CI file; the owner deferred CI, now F.4)*
-- [ ] **F.2** Protect `main`: changes go through pull requests *(also require both CI jobs to pass once F.4 is done)*
-- [ ] **F.3** Pre-commit hook that runs lint and typecheck
+- [ ] **F.2** Protect `main`: changes go through pull requests *(deferred 2026-12-01 at the owner's request; also require both CI jobs to pass once F.4 is done)*
+- [ ] **F.3** Pre-commit hook that runs lint and typecheck *(deferred 2026-12-01 at the owner's request)*
 - [ ] **F.4** Add `.github/workflows/ci.yml` on GitHub and get the first CI run green *(deferred 2026-12-01 at the owner's request; the saved token lacks the `workflow` permission, so add the file on the GitHub website or use a token that has it)*
-- [ ] **F.5** Before any deployment, set up a limited database user: reads and changes data, only adds to and reads `audit_log`, cannot change the schema; plus a check that proves it (`CLAUDE.md` rule 4)
+- [ ] **F.5** Before any deployment, set up a limited database user: reads and changes data, only adds to and reads `audit_log`, cannot change the schema; plus a check that proves it (`CLAUDE.md` rule 4) *(deferred 2026-12-01 at the owner's request; still required before any deployment)*
 
 ## Phase 3 — Conflict detection & bulk import
-- [ ] **3.1** Conflict check across personal + chamber for same lawyer/time/different court (US7)
-- [ ] **3.2** CSV/XLSX drag-drop import: column mapping, row-level validation report, dry run, then commit (US8)
-- [ ] **3.3** Import writes audit entries; idempotent re-upload (dedupe key)
+- [x] **3.1** Conflict check across personal + chamber for same lawyer/time/different court (US7) *(built with warnings on the cause list and hearing forms; verified by the owner, 2026-12-01)*
+- [x] **3.2** CSV/XLSX drag-drop import: column mapping, row-level validation report, dry run, then commit (US8) *(verified by the owner, 2026-12-01)*
+- [x] **3.3** Import writes audit entries; idempotent re-upload (dedupe key) *(verified by the owner, 2026-12-01)*
 
 ## Phase 4 — AI summarizer (free, metered, no payment yet)
 - [ ] **4.1** Private S3/MinIO bucket, PDF upload (multipart, presigned or streamed) (size/page/type limits, virus scan hook)

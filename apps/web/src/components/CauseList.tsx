@@ -1,15 +1,15 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { CopyHearing, useCopyTargets } from '@/components/CopyHearing';
+import { ConflictNotes, useDayConflicts } from '@/components/Conflicts';
 import { EditHearing } from '@/components/EditHearing';
 import { HistoryDialog } from '@/components/HistoryDialog';
 import type { Hearing } from '@/lib/api';
-import { addDays, fmtDay, fmtLong, fmtStamp, today } from '@/lib/dates';
+import { addDays, fmtDay, fmtLong, fmtSlot, fmtStamp, today } from '@/lib/dates';
 import { useDiary } from '@/lib/diary';
 import { useApi, useWorkspace } from '@/lib/workspace';
 
 const STATUS: Hearing['status'][] = ['SCHEDULED', 'HEARD', 'ADJOURNED', 'CANCELLED'];
-const SESSION_LABEL = { UNSPECIFIED: '', MORNING: 'Morning', AFTERNOON: 'Afternoon' } as const;
 const badge: Record<Hearing['status'], string> = {
   SCHEDULED: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300',
   HEARD: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
@@ -27,6 +27,7 @@ export function CauseList() {
   const api = useApi();
   const { current, can } = useWorkspace();
   const canCopy = useCopyTargets().length > 0 && can('hearing:duplicate');
+  const conflicts = useDayConflicts(date);
   // Treat data for another date as "still loading" instead of resetting state in an effect.
   const items = loaded?.date === date ? loaded.items : null;
 
@@ -56,6 +57,7 @@ export function CauseList() {
       </div>
       <h1 className="mb-4 text-xl font-semibold">{fmtLong(date)}</h1>
       {error && <p role="alert" className="mb-3 text-sm text-red-600">{error}</p>}
+      {conflicts.failed && <p role="alert" className="mb-3 text-sm text-amber-800 dark:text-amber-300">Couldn’t check this day for conflicts.</p>}
       {items === null ? <p className="text-sm text-stone-500">Loading…</p> : items.length === 0 ? (
         <div className="rounded-lg border border-dashed border-stone-300 p-8 text-center dark:border-stone-700">
           <p className="text-stone-600 dark:text-stone-300">No hearings on this day — you’re free.</p>
@@ -71,7 +73,7 @@ export function CauseList() {
                   <p className="text-sm text-stone-500">
                     {[h.case.caseNumber, h.court, h.courtroom && `Room ${h.courtroom}`, h.judge && `Hon. ${h.judge}`].filter(Boolean).join(' · ')}
                   </p>
-                  <p className="mt-1 text-sm text-stone-500">{[SESSION_LABEL[h.session], h.time].filter(Boolean).join(' · ')}</p>
+                  <p className="mt-1 text-sm text-stone-500">{fmtSlot(h.session, h.time)}</p>
                   {current.chamberId && (
                     <>
                       <p className="text-sm text-stone-600 dark:text-stone-300">Lawyer: {h.assignedLawyer?.name ?? 'Unknown'}</p>
@@ -89,6 +91,7 @@ export function CauseList() {
                   {can('hearing:delete') && <button onClick={() => remove(h)} className="text-sm text-stone-500 hover:text-red-600">Delete</button>}
                 </div>
               </div>
+              <ConflictNotes clashes={conflicts.of(h.id)} />
             </li>
           ))}
         </ul>

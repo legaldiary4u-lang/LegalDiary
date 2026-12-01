@@ -15,6 +15,7 @@ const EXPECTED: Record<Permission, [boolean, boolean, boolean, boolean]> = {
   'hearing:assign':    [true, true,  true,  true],
   'hearing:reassign':  [true, false, false, true],
   'hearing:duplicate': [true, true,  false, true],
+  'import:run':        [true, false, false, true],
   'audit:read':        [true, false, false, true],
   'member:read':       [true, true,  true,  false],
   'member:manage':     [true, false, false, false],

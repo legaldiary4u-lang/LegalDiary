@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { AssigneeSelect } from '@/components/AssigneeSelect';
+import { DraftConflicts } from '@/components/Conflicts';
 import type { Hearing } from '@/lib/api';
 import { useDiary } from '@/lib/diary';
 import { useMembers } from '@/lib/members';
@@ -46,7 +47,7 @@ export function EditHearing({ hearing, onClose }: { hearing: Hearing; onClose():
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-4 pt-[10vh]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <form onSubmit={save} role="dialog" aria-label="Edit hearing" className="w-full max-w-lg space-y-4 rounded-xl bg-white p-5 shadow-xl dark:bg-stone-950">
+      <form onSubmit={save} role="dialog" aria-label="Edit hearing" className="max-h-[85vh] w-full max-w-lg space-y-4 overflow-auto rounded-xl bg-white p-5 shadow-xl dark:bg-stone-950">
         <div>
           <h2 className="text-lg font-semibold">Edit hearing</h2>
           <p className="text-sm text-stone-500">{hearing.case.title}</p>
@@ -72,6 +73,10 @@ export function EditHearing({ hearing, onClose }: { hearing: Hearing; onClose():
             </div>
           )}
         </div>
+        {/* Only a scheduled hearing can clash. */}
+        <DraftConflicts draft={status === 'SCHEDULED' && court.trim() && date
+          ? { date, court: court.trim(), session, time: time || null, excludeHearingId: hearing.id, ...(current.chamberId ? { assignedLawyerId: assignee } : {}) }
+          : null} />
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onClose} className="rounded-md px-4 py-2 text-sm text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800">Cancel</button>

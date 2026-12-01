@@ -40,6 +40,27 @@ export class HearingsRepository {
     return rows.map((r) => ({ date: r.date, count: Number(r.count) }));
   }
 
+  /**
+   * Hearings still scheduled for each lawyer in the listed workspaces. This is the one read that spans
+   * workspaces, and only the conflict check may use it. Every branch is still scoped to one of them.
+   */
+  async listScheduledForLawyers(lawyers: Map<string, WorkspaceContext[]>, from: string, to: string, tx: EntityManager = this.db.manager) {
+    // Array entries are OR-ed, so EVERY branch must repeat the workspace scope.
+    const where = [...lawyers].flatMap(([assignedLawyerId, workspaces]) => workspaces.map((ws) =>
+      ({ ...workspaceScope(ws), assignedLawyerId, status: 'SCHEDULED' as const, date: Between(from, to) })));
+    // An empty list of branches would match every hearing there is.
+    if (!where.length) return [];
+    return tx.find(Hearing, {
+      where,
+      relations: { case: true },
+      select: {
+        id: true, workspaceType: true, ownerUserId: true, chamberId: true, assignedLawyerId: true,
+        date: true, session: true, time: true, court: true, case: { id: true, title: true },
+      },
+      order: { date: 'ASC', session: 'ASC', time: 'ASC', createdAt: 'ASC' },
+    });
+  }
+
   find(ws: WorkspaceContext, id: string, tx: EntityManager = this.db.manager) {
     return tx.findOneBy(Hearing, { id, ...workspaceScope(ws) });
   }
@@ -73,7 +94,18 @@ export class HearingsRepository {
     return tx.existsBy(Hearing, { caseId: In(caseIds), date, court, ...workspaceScope(ws) });
   }
 
-  async create(ws: WorkspaceContext, data: HearingChanges & Pick<Hearing, 'caseId'>, tx: EntityManager) {
+  /** Which of these import keys this diary already holds. */
+  async findImportKeys(ws: WorkspaceContext, keys: string[], tx: EntityManager) {
+    const found = await tx.find(Hearing, { where: { importKey: In(keys), ...workspaceScope(ws) }, select: { id: true, importKey: true } });
+    return new Set(found.map((h) => h.importKey));
+  }
+
+  /** When and where each of these cases is already listed. */
+  listingsOfCases(ws: WorkspaceContext, caseIds: string[], tx: EntityManager) {
+    return tx.find(Hearing, { where: { caseId: In(caseIds), ...workspaceScope(ws) }, select: { id: true, caseId: true, date: true, court: true } });
+  }
+
+  async create(ws: WorkspaceContext, data: HearingChanges & Pick<Hearing, 'caseId'> & Partial<Pick<Hearing, 'importKey'>>, tx: EntityManager) {
     const repo = tx.getRepository(Hearing);
     const { id } = await repo.save(repo.create({
       ...data,

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { AssigneeSelect } from '@/components/AssigneeSelect';
+import { DraftConflicts } from '@/components/Conflicts';
 import type { Case, Hearing } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useDiary } from '@/lib/diary';
@@ -100,7 +101,7 @@ function QuickAddForm() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-4 pt-[10vh]" onMouseDown={(e) => e.target === e.currentTarget && setQuickAddOpen(false)}>
-      <form onSubmit={save} role="dialog" aria-label="Add hearing date" className="w-full max-w-lg space-y-4 rounded-xl bg-white p-5 shadow-xl dark:bg-stone-950">
+      <form onSubmit={save} role="dialog" aria-label="Add hearing date" className="max-h-[85vh] w-full max-w-lg space-y-4 overflow-auto rounded-xl bg-white p-5 shadow-xl dark:bg-stone-950">
         <div>
           <h2 className="text-lg font-semibold">Add hearing date</h2>
           <p className="text-sm text-stone-500">Adding to: <span className="font-medium">{current.label}</span></p>
@@ -132,6 +133,9 @@ function QuickAddForm() {
           <label className="text-sm">Judge<input className={inputCls} value={judge} onChange={(e) => setJudge(e.target.value)} /></label>
           {current.chamberId && <div className="col-span-2"><AssigneeSelect members={members} value={assignee} onChange={setChosen} /></div>}
         </div>
+        <DraftConflicts draft={court.trim() && hearingDate && (!current.chamberId || assignee)
+          ? { date: hearingDate, court: court.trim(), session, time: time || null, ...(current.chamberId ? { assignedLawyerId: assignee } : {}) }
+          : null} />
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={() => setQuickAddOpen(false)} className="rounded-md px-4 py-2 text-sm text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800">Cancel</button>

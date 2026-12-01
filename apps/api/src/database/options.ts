@@ -4,6 +4,7 @@ import { Init1795900000000 } from './migrations/1795900000000-init.js';
 import { UpdatedAtDefault1795900000001 } from './migrations/1795900000001-updated-at-default.js';
 import { SnakeCaseNaming1795900000002 } from './migrations/1795900000002-snake-case-naming.js';
 import { Chambers1795900000003 } from './migrations/1795900000003-chambers.js';
+import { ImportKey1795900000004 } from './migrations/1795900000004-import-key.js';
 import { SnakeNamingStrategy } from './naming-strategy.js';
 
 /** TypeORM offers no per-connection hook, so wrap the driver to pin every session to UTC. */
@@ -23,7 +24,7 @@ export const baseDatabaseOptions: Partial<MysqlDataSourceOptions> & { type: 'mys
   timezone: 'Z',
   dateStrings: ['DATE'],
   namingStrategy: new SnakeNamingStrategy(),
-  migrations: [Init1795900000000, UpdatedAtDefault1795900000001, SnakeCaseNaming1795900000002, Chambers1795900000003],
+  migrations: [Init1795900000000, UpdatedAtDefault1795900000001, SnakeCaseNaming1795900000002, Chambers1795900000003, ImportKey1795900000004],
   // Schema changes only ever happen through reviewed migrations.
   synchronize: false,
   migrationsRun: false,

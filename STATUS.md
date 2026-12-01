@@ -2,32 +2,32 @@
 
 **As of 1 Dec 2026** · Source: [TASKS.md](TASKS.md)
 
-## Overall: 24 of 48 tasks done (50%)
+## Overall: 27 of 48 tasks done (56%)
 
-`█████░░░░░` ✅ **24 done** · 🔄 **0 in progress** · ⬜ **24 pending**
+`██████░░░░` ✅ **27 done** · 🔄 **0 in progress** · ⬜ **21 pending**
 
 | Phase | Done | Pending | Progress | Status |
 |---|:-:|:-:|---|---|
 | 0. Foundations | 8 | 0 | `██████████` 100% | ✅ Complete |
 | 1. Personal diary | 8 | 1 | `█████████░` 89% | 🟡 Waiting on 1.9 (deferred) |
 | 2. Chambers & roles | 7 | 0 | `██████████` 100% | ✅ Complete |
-| F. Delivery setup follow-ups | 1 | 4 | `██░░░░░░░░` 20% | 🔄 In progress |
-| 3. Conflicts & import | 0 | 3 | `░░░░░░░░░░` 0% | ⬜ Not started |
+| F. Delivery setup follow-ups | 1 | 4 | `██░░░░░░░░` 20% | 🟡 Waiting on F.2–F.5 (deferred) |
+| 3. Conflicts & import | 3 | 0 | `██████████` 100% | ✅ Complete |
 | 4. AI summarizer | 0 | 7 | `░░░░░░░░░░` 0% | ⬜ Not started |
 | 5. Monetization | 0 | 5 | `░░░░░░░░░░` 0% | ⬜ Not started |
 | 6. Hardening & launch | 0 | 4 | `░░░░░░░░░░` 0% | ⬜ Not started |
 
 ## What's next
 
-1. **Try Phase 2 on the current development database.** Back it up, then run `npm run dev:api` (applies pending migrations, if its database user may change the schema) and `npm run dev:web`.
-2. **F.2, F.3: delivery setup** (protect `main`, pre-commit hook). CI on GitHub (**F.4**) is deferred. **F.5** (limited database user) must be done before any deployment.
-3. **1.9: UI test in repo and CI** (deferred). It is the last open task in Phase 1.
-4. **Confirm the 7 open decisions** (listed at the bottom) before starting Phase 3, which relies on the hearing time and assigned lawyer.
+1. **Confirm the open decisions Phase 4 relies on** (AI approach and free AI limit, listed at the bottom).
+2. **4.1: PDF upload and storage**, the first task of Phase 4. Nothing in the repo sets up S3-compatible storage yet.
+3. **4.2: summarize background job**. It needs Redis and an Anthropic API key.
+4. **Before any deployment: F.5** (limited database user). It is deferred, like **F.2–F.4** and **1.9**.
 
 ## Tasks by phase
 
 ### Phase 0 — Foundations (8/8)
-- ✅ **0.1** Monorepo setup (Docker Compose written, not yet tested)
+- ✅ **0.1** Monorepo setup (Docker Compose since removed)
 - ✅ **0.2** API bootstrap
 - ✅ **0.3** CI pipeline (not on GitHub yet, see F.4)
 - ✅ **0.4** Database schema and first migration
@@ -58,15 +58,15 @@
 
 ### Follow-ups — Delivery setup (1/5)
 - ✅ **F.1** Commit and push to GitHub
-- ⬜ **F.2** Protect the main branch
-- ⬜ **F.3** Pre-commit hook for lint and type checks
+- ⬜ **F.2** Protect the main branch (deferred)
+- ⬜ **F.3** Pre-commit hook for lint and type checks (deferred)
 - ⬜ **F.4** CI on GitHub with a green run (deferred)
-- ⬜ **F.5** Limited database user before deployment
+- ⬜ **F.5** Limited database user before deployment (deferred; required before deployment)
 
-### Phase 3 — Conflicts & import (0/3)
-- ⬜ **3.1** Hearing conflict detection
-- ⬜ **3.2** CSV/XLSX bulk import
-- ⬜ **3.3** Import audit and duplicate protection
+### Phase 3 — Conflicts & import (3/3)
+- ✅ **3.1** Hearing conflict detection
+- ✅ **3.2** CSV/XLSX bulk import
+- ✅ **3.3** Import audit and duplicate protection
 
 ### Phase 4 — AI summarizer (0/7)
 - ⬜ **4.1** PDF upload and storage
@@ -90,7 +90,7 @@
 - ⬜ **6.3** Accessibility and browser testing
 - ⬜ **6.4** Legal review of advertising rules
 
-## Open decisions (0/7 confirmed)
+## Open decisions (1/7 confirmed)
 
 Not included in the 48 tasks. These were due before Phase 1; a default is chosen for most.
 
@@ -100,6 +100,6 @@ Not included in the 48 tasks. These were due before Phase 1; a default is chosen
 | ORM and hosting | TypeORM; hosting not decided | ⬜ Unconfirmed |
 | Payments | Razorpay | ⬜ Unconfirmed |
 | AI approach | Anthropic API, PDFs up to 200 pages | ⬜ Unconfirmed |
-| Hearing fields | Add time/session and assigned lawyer | ⬜ Unconfirmed |
+| Hearing fields | Add time/session and assigned lawyer | ✅ Confirmed |
 | Free AI limit | e.g. 3 docs or 150 pages a month | ⬜ Unconfirmed |
 | Personal user without a chamber | Allowed | ⬜ Unconfirmed |

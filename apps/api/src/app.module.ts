@@ -16,7 +16,9 @@ import {
 import { AuthModule } from './auth/auth.module.js';
 import { CasesModule } from './cases/cases.module.js';
 import { ChambersModule } from './chambers/chambers.module.js';
+import { ConflictsModule } from './conflicts/conflicts.module.js';
 import { HearingsModule } from './hearings/hearings.module.js';
+import { ImportsModule } from './imports/imports.module.js';
 import { HealthController } from './health/health.controller.js';
 import { connectWithRetry } from './database/connect.js';
 import { getDbConnectionOptions } from './database/connection-options.js';
@@ -54,6 +56,8 @@ import { baseDatabaseOptions } from './database/options.js';
     CasesModule,
     HearingsModule,
     ChambersModule,
+    ConflictsModule,
+    ImportsModule,
   ],
   controllers: [HealthController],
   providers: [

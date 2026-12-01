@@ -8,6 +8,8 @@ import { UuidEntity } from './uuid.entity.js';
 @Index('Hearing_ownerUserId_date_idx', ['ownerUserId', 'date'])
 @Index('Hearing_chamberId_date_idx', ['chamberId', 'date'])
 @Index('Hearing_assignedLawyerId_date_idx', ['assignedLawyerId', 'date'])
+@Index('Hearing_ownerUserId_importKey_key', ['ownerUserId', 'importKey'], { unique: true })
+@Index('Hearing_chamberId_importKey_key', ['chamberId', 'importKey'], { unique: true })
 export class Hearing extends UuidEntity {
   @Column(id) caseId: string;
   @Column({ type: 'enum', enum: WorkspaceType }) workspaceType: WorkspaceType;
@@ -24,6 +26,8 @@ export class Hearing extends UuidEntity {
   @Column({ type: 'enum', enum: HearingStatus, default: HearingStatus.SCHEDULED }) status: HearingStatus;
   @Column(id) createdById: string;
   @Column(id) updatedById: string;
+  /** Identifies the file row an import created this from, so it is not imported twice. Never returned. */
+  @Column({ type: 'varchar', length: 64, nullable: true, select: false }) importKey: string | null;
 
   @ManyToOne(() => Case, { onDelete: 'CASCADE', onUpdate: 'CASCADE', nullable: false })
   @JoinColumn({ name: 'case_id', foreignKeyConstraintName: 'Hearing_caseId_fkey' })

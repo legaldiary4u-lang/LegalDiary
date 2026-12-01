@@ -15,6 +15,7 @@ function Shell({ children }: { children: ReactNode }) {
   const { current, all, select, can, notice, dismissNotice } = useWorkspace();
   const nav = [
     { href: '/', label: 'Cause list' }, { href: '/calendar', label: 'Calendar' }, { href: '/cases', label: 'Cases' },
+    ...(can('import:run') ? [{ href: '/import', label: 'Import' }] : []),
     { href: '/chamber', label: current.chamberId ? 'Chamber' : 'Chambers' },
     ...(can('audit:read') ? [{ href: '/activity', label: 'Activity' }] : []),
   ];

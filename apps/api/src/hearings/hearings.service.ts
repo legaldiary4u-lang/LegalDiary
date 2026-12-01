@@ -5,13 +5,11 @@ import { can, canBeAssigned } from '../auth/permissions.js';
 import { AuditService } from '../audit/audit.service.js';
 import { CasesRepository } from '../cases/cases.repository.js';
 import { MembersRepository } from '../chambers/members.repository.js';
-import { todayInIndia } from '../common/dates.js';
+import { checkRange, todayInIndia } from '../common/dates.js';
 import type { Hearing } from '../database/entities.js';
 import { userNames } from '../users/user-names.js';
 import type { CreateHearingDto, UpdateHearingDto } from './dto.js';
 import { HearingsRepository } from './hearings.repository.js';
-
-const toDate = (d: string) => new Date(`${d}T00:00:00.000Z`);
 
 function monthRange(month: string) {
   const [y, m] = month.split('-').map(Number);
@@ -33,8 +31,7 @@ export class HearingsService {
     const from = q.date ?? q.from;
     const to = q.date ?? q.to ?? q.from;
     if (!from || !to) throw new BadRequestException('Provide date, or from and to');
-    if (from > to) throw new BadRequestException('from must not be after to');
-    if ((toDate(to).getTime() - toDate(from).getTime()) / 86_400_000 > 366) throw new BadRequestException('Range too large');
+    checkRange(from, to);
     return this.withPeople(await this.repo.list(ws, from, to));
   }
 
