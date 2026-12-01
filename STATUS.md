@@ -20,7 +20,7 @@
 ## What's next
 
 1. **Update the development database and try Phase 2.** Run `./scripts/setup-local-db.sh` (add `TEST_DB_NAME` to `apps/api/.env` first), then `npm run dev:api` and `npm run dev:web`.
-2. **F.1, F.2, F.3: delivery setup**, in order (push to GitHub, protect `main`, pre-commit hook). F.1 is blocked until the GitHub token has the `workflow` permission.
+2. **F.1, F.2, F.3: delivery setup**, in order (push to GitHub, protect `main`, pre-commit hook). For F.1 the code is pushed; add `.github/workflows/ci.yml` on GitHub and get a green run.
 3. **1.9: UI test in repo and CI** (deferred). It is the last open task in Phase 1.
 4. **Confirm the 7 open decisions** (listed at the bottom) before starting Phase 3, which relies on the hearing time and assigned lawyer.
 
@@ -57,7 +57,7 @@
 - ✅ **2.7** Exit check: role tests pass, audit log tamper-proof
 
 ### Follow-ups — Delivery setup (0/3)
-- 🔄 **F.1** Push to GitHub and pass the first CI run (blocked: the GitHub token needs the `workflow` permission)
+- 🔄 **F.1** Push to GitHub and pass the first CI run (code pushed; waiting for the CI file to be added on GitHub, then a green run)
 - ⬜ **F.2** Protect the main branch
 - ⬜ **F.3** Pre-commit hook for lint and type checks
 
