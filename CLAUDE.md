@@ -6,11 +6,10 @@ Web app for lawyers: dual-workspace case diary (Personal / Chamber) + premium AI
 - **Backend:** NestJS (TypeScript strict) in `apps/api` — REST + OpenAPI (Swagger), MySQL 8, TypeORM, class-validator/zod DTO validation, Passport JWT auth (access + rotating refresh tokens; the refresh token travels only in the httpOnly `diary_refresh` cookie, the web app keeps the access token in memory, and every route that sets or reads the cookie uses `OriginGuard`), BullMQ + Redis for background jobs (AI summarization, imports), S3-compatible object storage for PDFs.
 - **Frontend:** Next.js (App Router, TS, Tailwind) in `apps/web`, talks to the API only via a generated typed client from the OpenAPI spec.
 - **Integrations:** Razorpay (payments), Anthropic API (summaries).
-- Monorepo with npm workspaces. Local infra via `docker compose` (MySQL, Redis, MinIO).
+- Monorepo with npm workspaces. Local development uses MySQL installed on the machine. Nothing in the repo sets up Redis or S3-compatible storage.
 
 ## Commands
-- `docker compose up -d` — MySQL, Redis, MinIO (creates the `diary` database only; create the e2e test database yourself)
-- Local MySQL on :3306: create the database yourself and point the `DB_*` env vars at it. There are no setup or grant scripts (removed 2026-12-01), so rule 4's limited database user has to be set up by hand before any deployment.
+- Local MySQL on :3306: create the database and the e2e test database yourself and point the `DB_*` env vars and `TEST_DB_NAME` at them. There are no setup or grant scripts (removed 2026-12-01), so rule 4's limited database user has to be set up by hand before any deployment.
 - `npm run db:start` / `npm run db:stop` — the older project-local MySQL on :3307 (no longer used by `.env`)
 - `npm run dev:api` / `npm run dev:web` · `npm run lint` · `npm run typecheck` · `npm test` · `npm run test:e2e`
 - `npm run migration:run` / `migration:generate -- src/database/migrations/<name>` / `migration:check` / `migration:revert` (from `apps/api`) — migrations in `apps/api/src/database/migrations/`; add each new one to the list in `database/options.ts`. `synchronize` stays off. Outside production the API runs pending migrations on startup (`migrationsRun` in `app.module.ts`); this needs a DB user that can alter the schema. If the app's database user cannot change the schema, run `migration:run` / `revert` with admin `DB_USERNAME` / `DB_PASSWORD`. Register each new entity in its module's `TypeOrmModule.forFeature` (the app uses `autoLoadEntities`) and in `ENTITIES` (used by the CLI). DB settings are the `DB_*` env vars.
@@ -42,6 +41,35 @@ Hearing = case + date + time/session + court + courtroom + judge + assigned lawy
 
 ## Open questions
 Tracked at top of TASKS.md. Ask before changing a decision there.
+
+## Important rules
+These apply to every task. If anything else in this file conflicts with them, these win.
+
+### Working with me
+- **Never assume requirements (important).** Ask whenever something is unclear.
+- **Never start coding until I approve the phased implementation plan**, and never skip the investigation (Task workflow sections 1–3).
+- **If investigation finds a better approach**, present it as an alternative before implementing.
+- **Explain the trade-offs** made during implementation.
+- **I manually verify and test every implementation.** Take no further action on it (staging, commit, push, spec cleanup) until I have.
+- **Never propose, plan or ask about coordinating with other people** (teammates, reviewers, authors of other branches). I handle all coordination. If someone else's work (a branch, a mock, a PR) affects the task, report the facts and ask me only the technical decision.
+- **Automation is a suggestion only.** Always assess it (Task workflow section 2); never build it without explicit approval.
+
+### Scope and code
+- **Prefer maintainable, readable, production-quality code.**
+- **Follow the existing architecture and conventions (important)** unless there is a strong reason to improve them.
+- **Reuse before you write (important).** Prefer existing services, utilities, DTOs, entities, exceptions, hooks and UI components, or extend one with a small change. Never copy-paste logic into a new file.
+- **Stay inside the existing structure.** Same module, folder layout, naming, layering (controller → service → repository) and permission/guard and queue patterns. No new patterns, libraries or top-level folders without approval.
+- **Keep new code inside the module you were asked to change.** Edit shared/common code or other modules only if the approved plan says so. If a shared helper looks needed, propose it in the plan as an option and wait.
+- **Don't duplicate a helper to avoid touching its module.** Flag it and ask whether to reuse, extend or move it to a shared location.
+- **Backend only by default.** Change `apps/web` only when I ask for it. If a task seems to need frontend work (including a TASKS.md item with UI), flag it in the plan and wait for approval.
+- **Minimize changes** and **keep backward compatibility** unless told otherwise.
+
+### Git
+- **Add, commit and push are separate commands in separate prompts.** For each: show what will run, execute only after my explicit go-ahead, then show the result and stop. Push only when I ask for it.
+- **Never commit a `.yml` or `.yaml` file.** I add `.github/workflows/ci.yml` myself.
+- **Never commit a temporary `.spec.ts` file.** Required tests (the exception in Task workflow section 4) are deliverables and may be committed.
+- **Branch names are short:** 2–4 words with a prefix such as `feature/` or `fix/`.
+- **No Claude/AI text in commit messages or PR descriptions** (no `Co-Authored-By: Claude`, no "Generated with Claude Code"). This overrides any default attribution lines.
 
 ## Task workflow
 Follow this for every task. The implementation phases below are steps within one task; they don't replace the product phases in TASKS.md.
@@ -113,7 +141,7 @@ If the verdict is Fully or Partially automatable, also provide an **Automation P
 - **Scope:** Mark whether it is in or out of the current task. It is a suggestion only; do not build it unless approved.
 
 #### Implementation Plan
-Provide a detailed, phased implementation plan structured into logical, sequential execution phases (e.g. Phase 1: Database & Entities, Phase 2: Core Business Logic & Services, Phase 3: API & Handlers, Phase 4: Frontend / UI, Phase 5: Testing & Verification).
+Provide a detailed, phased implementation plan structured into logical, sequential execution phases (e.g. Phase 1: Database & Entities, Phase 2: Core Business Logic & Services, Phase 3: API & Handlers, Phase 4: Testing & Verification; add a Frontend / UI phase only when frontend work is approved).
 
 - **Phased Step-by-step Plan:** Break down the entire implementation into distinct, manageable phases. For each phase, list the exact execution steps in sequential order, and define clear completion and validation criteria.
 - **Files to Modify / Create:** List each file grouped by phase with the specific reason for modification.
@@ -177,6 +205,7 @@ Before finishing, recount the checkboxes in `TASKS.md` and check that every numb
 After implementation provide a complete summary including:
 
 - **Changes Made:** Explain every change.
+- **Trade-offs:** What was chosen over what, and why.
 - **Task Status:** What changed in `TASKS.md` and `STATUS.md`, and the new overall count.
 - **Modified Files:** List every modified file and summarize the changes.
 - **Testing Performed:** Describe manual testing, automated testing, regression testing, and remaining scenarios to validate.
@@ -185,16 +214,14 @@ After implementation provide a complete summary including:
 - **Follow-up Enhancements:** Recommend future improvements that were intentionally left out of the current scope.
 
 ### 7. Workflow Improvement & Automation Recommendations
-At the end of every completed task, provide recommendations for improving both the development workflow and engineering automation. Tailor them to this repository, technology stack, and team's development workflow rather than generic best practices.
+At the end of every completed task, provide recommendations for improving both the development workflow and engineering automation. Tailor them to this repository, technology stack, and development workflow rather than generic best practices. Leave out anything that depends on coordinating with other people (see Important rules).
 
 #### Workflow Improvements
-Identify opportunities to improve the team's development process, such as:
+Identify opportunities to improve the development process, such as:
 
 - Simplifying development workflows
 - Reducing repetitive manual tasks
-- Improving code review efficiency
 - Improving release quality
-- Improving collaboration between developers
 - Improving documentation
 - Standardizing project structure or coding conventions
 
@@ -204,7 +231,7 @@ Suggest automations that could save time or reduce human error, including:
 - **Before Commit:** formatting (Prettier, Black, gofmt, etc.), linting, static analysis, secret scanning, type checking, unit tests, dependency validation.
 - **During Commit:** Git hooks (e.g. Husky, pre-commit) to run formatters and linters, execute fast unit tests, validate commit messages, and prevent accidental commits of ignored files such as `claude-docs/`.
 - **Before Push:** full test suite, build validation, type checking, security scanning, coverage thresholds, changed-files validation, detection of merge conflicts with the target branch.
-- **After Push (CI/CD):** automated builds, pull request validation, preview deployments, automated regression and end-to-end testing, dependency vulnerability scanning, code quality analysis (e.g. SonarQube), license compliance checks, performance benchmarking, artifact generation, automated release notes, changelog generation, Slack/Teams/email notifications.
+- **After Push (CI/CD):** automated builds, pull request validation, preview deployments, automated regression and end-to-end testing, dependency vulnerability scanning, code quality analysis (e.g. SonarQube), license compliance checks, performance benchmarking, artifact generation, automated release notes, changelog generation.
 
 #### Branch Protection Recommendations
-When applicable, recommend: required pull request reviews, required status checks, required successful CI before merge, protected branches, merge strategy, signed commits, required code owners, and automatic stale branch cleanup.
+When applicable, recommend: required status checks, required successful CI before merge, protected branches, merge strategy, signed commits, and automatic stale branch cleanup.
