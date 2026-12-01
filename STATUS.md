@@ -2,16 +2,16 @@
 
 **As of 1 Dec 2026** · Source: [TASKS.md](TASKS.md)
 
-## Overall: 23 of 46 tasks done (50%)
+## Overall: 24 of 47 tasks done (51%)
 
-`█████░░░░░` ✅ **23 done** · 🔄 **1 in progress** · ⬜ **22 pending**
+`█████░░░░░` ✅ **24 done** · 🔄 **0 in progress** · ⬜ **23 pending**
 
 | Phase | Done | Pending | Progress | Status |
 |---|:-:|:-:|---|---|
 | 0. Foundations | 8 | 0 | `██████████` 100% | ✅ Complete |
 | 1. Personal diary | 8 | 1 | `█████████░` 89% | 🟡 Waiting on 1.9 (deferred) |
 | 2. Chambers & roles | 7 | 0 | `██████████` 100% | ✅ Complete |
-| F. Delivery setup follow-ups | 0 | 3 | `░░░░░░░░░░` 0% | 🔄 In progress |
+| F. Delivery setup follow-ups | 1 | 3 | `███░░░░░░░` 25% | 🔄 In progress |
 | 3. Conflicts & import | 0 | 3 | `░░░░░░░░░░` 0% | ⬜ Not started |
 | 4. AI summarizer | 0 | 7 | `░░░░░░░░░░` 0% | ⬜ Not started |
 | 5. Monetization | 0 | 5 | `░░░░░░░░░░` 0% | ⬜ Not started |
@@ -20,7 +20,7 @@
 ## What's next
 
 1. **Update the development database and try Phase 2.** Run `./scripts/setup-local-db.sh` (add `TEST_DB_NAME` to `apps/api/.env` first), then `npm run dev:api` and `npm run dev:web`.
-2. **F.1, F.2, F.3: delivery setup**, in order (push to GitHub, protect `main`, pre-commit hook). For F.1 the code is pushed; add `.github/workflows/ci.yml` on GitHub and get a green run.
+2. **F.2, F.3: delivery setup** (protect `main`, pre-commit hook). CI on GitHub (**F.4**) is deferred.
 3. **1.9: UI test in repo and CI** (deferred). It is the last open task in Phase 1.
 4. **Confirm the 7 open decisions** (listed at the bottom) before starting Phase 3, which relies on the hearing time and assigned lawyer.
 
@@ -29,7 +29,7 @@
 ### Phase 0 — Foundations (8/8)
 - ✅ **0.1** Monorepo setup (Docker Compose written, not yet tested)
 - ✅ **0.2** API bootstrap
-- ✅ **0.3** CI pipeline
+- ✅ **0.3** CI pipeline (not on GitHub yet, see F.4)
 - ✅ **0.4** Database schema and first migration
 - ✅ **0.5** Login and signup
 - ✅ **0.6** Permissions and workspace guards
@@ -56,10 +56,11 @@
 - ✅ **2.6** Member removal
 - ✅ **2.7** Exit check: role tests pass, audit log tamper-proof
 
-### Follow-ups — Delivery setup (0/3)
-- 🔄 **F.1** Push to GitHub and pass the first CI run (code pushed; waiting for the CI file to be added on GitHub, then a green run)
+### Follow-ups — Delivery setup (1/4)
+- ✅ **F.1** Commit and push to GitHub
 - ⬜ **F.2** Protect the main branch
 - ⬜ **F.3** Pre-commit hook for lint and type checks
+- ⬜ **F.4** CI on GitHub with a green run (deferred)
 
 ### Phase 3 — Conflicts & import (0/3)
 - ⬜ **3.1** Hearing conflict detection
@@ -90,7 +91,7 @@
 
 ## Open decisions (0/7 confirmed)
 
-Not included in the 46 tasks. These were due before Phase 1; a default is chosen for most.
+Not included in the 47 tasks. These were due before Phase 1; a default is chosen for most.
 
 | Decision | Current default | Status |
 |---|---|---|

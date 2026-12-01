@@ -14,7 +14,7 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done. Every task has an 
 ## Phase 0 — Foundations
 - [x] **0.1** npm-workspaces monorepo: `apps/api` + `apps/web` (Next.js); docker-compose written but untested (Docker not installed locally — dev uses a project-local MySQL on :3307 in `/opt/homebrew/var/legal-diary-mysql`; `npm run db:start` / `db:stop`)
 - [x] **0.2** API bootstrap: config validation, pino logger w/ redaction, global ValidationPipe, exception filter, Helmet, CORS, throttler, Swagger, health check
-- [x] **0.3** CI: lint + typecheck + unit + e2e (against test MySQL)
+- [x] **0.3** CI: lint + typecheck + unit + e2e (against test MySQL) *(the workflow file is only on the owner's computer, not on GitHub; see F.4)*
 - [x] **0.4** TypeORM entities + migrations: users, chambers, chamber_members, cases, hearings, audit_logs (CHECK: exactly one of owner_user_id / chamber_id)
 - [x] **0.5** Auth module: signup/login, argon2 hashing, JWT access + rotating refresh, email verification stub
 - [x] **0.6** Permissions: `permissions.ts` matrix, JwtAuthGuard, WorkspaceGuard, RolesGuard, scoped repository base
@@ -42,9 +42,10 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done. Every task has an 
 - [x] **2.7** **Exit:** role matrix test suite green; audit log cannot be edited/deleted by any app role *(verified locally 2026-12-01 on a temporary MySQL; CI and the development database not yet)*
 
 ## Follow-ups — Delivery setup (added 2026-12-01; can run alongside any phase, in this order)
-- [~] **F.1** Commit the Phase 2 work, push to the GitHub repository and get the first CI run green *(repository: https://github.com/legaldiary4u-lang/LegalDiary.git, added as `origin` on 2026-12-01; owner decided on 2026-12-01 to keep the repository public; code pushed on 2026-12-01 without `.github/workflows/ci.yml`, because the saved token lacks the `workflow` permission; still to do: add that file on GitHub and get a green run)*
-- [ ] **F.2** Protect `main`: changes go through pull requests, and both CI jobs must pass
+- [x] **F.1** Commit and push to GitHub *(done 2026-12-01: public repository https://github.com/legaldiary4u-lang/LegalDiary, pushed without the CI file; the owner deferred CI, now F.4)*
+- [ ] **F.2** Protect `main`: changes go through pull requests *(also require both CI jobs to pass once F.4 is done)*
 - [ ] **F.3** Pre-commit hook that runs lint and typecheck
+- [ ] **F.4** Add `.github/workflows/ci.yml` on GitHub and get the first CI run green *(deferred 2026-12-01 at the owner's request; the saved token lacks the `workflow` permission, so add the file on the GitHub website or use a token that has it)*
 
 ## Phase 3 — Conflict detection & bulk import
 - [ ] **3.1** Conflict check across personal + chamber for same lawyer/time/different court (US7)
