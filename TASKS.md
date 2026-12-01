@@ -46,6 +46,7 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done. Every task has an 
 - [ ] **F.2** Protect `main`: changes go through pull requests *(also require both CI jobs to pass once F.4 is done)*
 - [ ] **F.3** Pre-commit hook that runs lint and typecheck
 - [ ] **F.4** Add `.github/workflows/ci.yml` on GitHub and get the first CI run green *(deferred 2026-12-01 at the owner's request; the saved token lacks the `workflow` permission, so add the file on the GitHub website or use a token that has it)*
+- [ ] **F.5** Before any deployment, set up a limited database user: reads and changes data, only adds to and reads `audit_log`, cannot change the schema; plus a check that proves it (`CLAUDE.md` rule 4)
 
 ## Phase 3 — Conflict detection & bulk import
 - [ ] **3.1** Conflict check across personal + chamber for same lawyer/time/different court (US7)

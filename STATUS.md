@@ -2,16 +2,16 @@
 
 **As of 1 Dec 2026** · Source: [TASKS.md](TASKS.md)
 
-## Overall: 24 of 47 tasks done (51%)
+## Overall: 24 of 48 tasks done (50%)
 
-`█████░░░░░` ✅ **24 done** · 🔄 **0 in progress** · ⬜ **23 pending**
+`█████░░░░░` ✅ **24 done** · 🔄 **0 in progress** · ⬜ **24 pending**
 
 | Phase | Done | Pending | Progress | Status |
 |---|:-:|:-:|---|---|
 | 0. Foundations | 8 | 0 | `██████████` 100% | ✅ Complete |
 | 1. Personal diary | 8 | 1 | `█████████░` 89% | 🟡 Waiting on 1.9 (deferred) |
 | 2. Chambers & roles | 7 | 0 | `██████████` 100% | ✅ Complete |
-| F. Delivery setup follow-ups | 1 | 3 | `███░░░░░░░` 25% | 🔄 In progress |
+| F. Delivery setup follow-ups | 1 | 4 | `██░░░░░░░░` 20% | 🔄 In progress |
 | 3. Conflicts & import | 0 | 3 | `░░░░░░░░░░` 0% | ⬜ Not started |
 | 4. AI summarizer | 0 | 7 | `░░░░░░░░░░` 0% | ⬜ Not started |
 | 5. Monetization | 0 | 5 | `░░░░░░░░░░` 0% | ⬜ Not started |
@@ -20,7 +20,7 @@
 ## What's next
 
 1. **Try Phase 2 on the current development database.** Back it up, then run `npm run dev:api` (applies pending migrations, if its database user may change the schema) and `npm run dev:web`.
-2. **F.2, F.3: delivery setup** (protect `main`, pre-commit hook). CI on GitHub (**F.4**) is deferred.
+2. **F.2, F.3: delivery setup** (protect `main`, pre-commit hook). CI on GitHub (**F.4**) is deferred. **F.5** (limited database user) must be done before any deployment.
 3. **1.9: UI test in repo and CI** (deferred). It is the last open task in Phase 1.
 4. **Confirm the 7 open decisions** (listed at the bottom) before starting Phase 3, which relies on the hearing time and assigned lawyer.
 
@@ -56,11 +56,12 @@
 - ✅ **2.6** Member removal
 - ✅ **2.7** Exit check: role tests pass, audit log tamper-proof (permission scripts since removed)
 
-### Follow-ups — Delivery setup (1/4)
+### Follow-ups — Delivery setup (1/5)
 - ✅ **F.1** Commit and push to GitHub
 - ⬜ **F.2** Protect the main branch
 - ⬜ **F.3** Pre-commit hook for lint and type checks
 - ⬜ **F.4** CI on GitHub with a green run (deferred)
+- ⬜ **F.5** Limited database user before deployment
 
 ### Phase 3 — Conflicts & import (0/3)
 - ⬜ **3.1** Hearing conflict detection
@@ -91,7 +92,7 @@
 
 ## Open decisions (0/7 confirmed)
 
-Not included in the 47 tasks. These were due before Phase 1; a default is chosen for most.
+Not included in the 48 tasks. These were due before Phase 1; a default is chosen for most.
 
 | Decision | Current default | Status |
 |---|---|---|
