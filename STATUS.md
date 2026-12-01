@@ -19,7 +19,7 @@
 
 ## What's next
 
-1. **Update the development database and try Phase 2.** Run `./scripts/setup-local-db.sh` (add `TEST_DB_NAME` to `apps/api/.env` first), then `npm run dev:api` and `npm run dev:web`.
+1. **Try Phase 2 on the current development database.** Back it up, then run `npm run dev:api` (applies pending migrations, if its database user may change the schema) and `npm run dev:web`. With a limited database user, run `./scripts/setup-local-db.sh` first.
 2. **F.2, F.3: delivery setup** (protect `main`, pre-commit hook). CI on GitHub (**F.4**) is deferred.
 3. **1.9: UI test in repo and CI** (deferred). It is the last open task in Phase 1.
 4. **Confirm the 7 open decisions** (listed at the bottom) before starting Phase 3, which relies on the hearing time and assigned lawyer.
