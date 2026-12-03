@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { AssigneeSelect } from '@/components/AssigneeSelect';
 import { ImportMapping } from '@/components/ImportMapping';
 import { ImportReport } from '@/components/ImportReport';
-import { inputCls, primaryBtn, quietBtn } from '@/components/Modal';
+import { errorCls, headingCls, inputCls, primaryBtn, quietBtn } from '@/components/ui';
 import type { ImportInspection, ImportMapping as Mapping, ImportReport as Report } from '@/lib/api';
 import { useDiary } from '@/lib/diary';
 import { useMembers } from '@/lib/members';
@@ -26,7 +26,7 @@ export function ImportView() {
   const [busy, setBusy] = useState('');
   const [over, setOver] = useState(false);
 
-  if (!can('import:run')) return <p className="text-sm text-stone-500">Only a Partner can import into this chamber.</p>;
+  if (!can('import:run')) return <p className="text-sm text-fg-muted">Only a Partner can import into this chamber.</p>;
 
   /** Runs one step at a time, showing what it says if it fails. */
   async function step(label: string, task: () => Promise<void>) {
@@ -70,31 +70,31 @@ export function ImportView() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-semibold">Import hearings</h1>
-        <p className="text-sm text-stone-500">Into <span className="font-medium">{current.label}</span>. One hearing per row, from a .csv or .xlsx file (first sheet), up to 1,000 rows and 2 MB.</p>
+        <h1 className={`text-xl ${headingCls}`}>Import hearings</h1>
+        <p className="text-sm text-fg-muted">Into <span className="font-medium">{current.label}</span>. One hearing per row, from a .csv or .xlsx file (first sheet), up to 1,000 rows and 2 MB.</p>
       </div>
 
       <label
         onDragOver={(e) => { e.preventDefault(); setOver(true); }}
         onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); void open(e.dataTransfer.files[0]); }}
-        className={`block cursor-pointer rounded-lg border-2 border-dashed p-8 text-center text-sm focus-within:border-indigo-600 ${over ? 'border-indigo-600 bg-indigo-50 dark:bg-stone-800' : 'border-stone-300 dark:border-stone-700'}`}>
+        className={`block max-w-3xl cursor-pointer rounded-lg border-2 border-dashed p-8 text-center text-sm transition-colors has-focus-visible:ring-2 has-focus-visible:ring-focus has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-canvas ${over ? 'border-focus bg-primary-soft' : 'border-line-control bg-surface hover:border-focus hover:bg-primary-soft'}`}>
         <span className="block font-medium">{file ? file.blob.name : 'Drop a file here, or choose one'}</span>
-        {file && <span className="mt-1 block text-stone-500">Drop or choose another to replace it</span>}
+        {file && <span className="mt-1 block text-fg-soft">Drop or choose another to replace it</span>}
         {/* Cleared after each choice, so the same file can be chosen again once corrected. */}
         <input type="file" accept=".csv,.xlsx" className="sr-only" disabled={busy !== ''}
           onChange={(e) => { void open(e.target.files?.[0]); e.target.value = ''; }} />
       </label>
 
-      {busy && <p role="status" className="text-sm text-stone-500">{busy}</p>}
-      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      {busy && <p role="status" className="text-sm text-fg-muted">{busy}</p>}
+      {error && <p role="alert" className={errorCls}>{error}</p>}
 
       {file && !report?.done && (
         // min-w-0: a fieldset is otherwise as wide as its widest content, pushing a narrow page sideways.
         <fieldset disabled={busy !== ''} className="min-w-0 space-y-4">
           <legend className="mb-3 font-medium">Match the columns</legend>
           <ImportMapping file={file.inspection} mapping={mapping} chamber={Boolean(current.chamberId)} onChange={change(setMapping)} />
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid max-w-3xl gap-3 sm:grid-cols-2">
             <label className="text-sm">Dates are written as
               <select className={inputCls} value={dateFormat} onChange={(e) => change(setDateFormat)(e.target.value as typeof dateFormat)}>
                 {DATE_FORMATS.map((f) => <option key={f}>{f}</option>)}
@@ -103,7 +103,7 @@ export function ImportView() {
             {current.chamberId && <AssigneeSelect label="Lawyer for rows that name none" members={members} value={lawyer} onChange={change(setLawyer)} />}
           </div>
           <button type="button" onClick={check} disabled={!ready} className={primaryBtn}>Check file</button>
-          <span className="ml-3 text-sm text-stone-500">Nothing is saved yet.</span>
+          <span className="ml-3 text-sm text-fg-muted">Nothing is saved yet.</span>
         </fieldset>
       )}
 

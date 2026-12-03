@@ -1,7 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { AuditList } from '@/components/AuditList';
-import { quietBtn } from '@/components/Modal';
+import { EmptyState } from '@/components/EmptyState';
+import { SkeletonRows } from '@/components/Skeleton';
+import { errorCls, headingCls, secondaryBtn } from '@/components/ui';
 import type { AuditList as History } from '@/lib/api';
 import { useDiary } from '@/lib/diary';
 import { useApi, useWorkspace } from '@/lib/workspace';
@@ -34,15 +36,15 @@ export function ActivityView() {
     finally { setBusy(false); }
   }
 
-  if (!allowed) return <p className="text-sm text-stone-500">Only a Partner can see this chamber’s activity.</p>;
+  if (!allowed) return <p className="text-sm text-fg-muted">Only a Partner can see this chamber’s activity.</p>;
   return (
     <div>
-      <h1 className="mb-4 text-xl font-semibold">Activity</h1>
-      {error && <p role="alert" className="mb-3 text-sm text-red-600">{error}</p>}
-      {page === null ? !error && <p className="text-sm text-stone-500">Loading…</p>
-        : page.items.length === 0 ? <p className="text-sm text-stone-500">Nothing has happened yet.</p>
+      <h1 className={`mb-4 text-xl ${headingCls}`}>Activity</h1>
+      {error && <p role="alert" className={`mb-3 ${errorCls}`}>{error}</p>}
+      {page === null ? !error && <SkeletonRows />
+        : page.items.length === 0 ? <EmptyState icon="activity" title="Nothing has happened yet." />
         : <AuditList {...page} />}
-      {page?.next && <button onClick={more} disabled={busy} className={`${quietBtn} mt-3`}>{busy ? 'Loading…' : 'Show older'}</button>}
+      {page?.next && <button onClick={more} disabled={busy} className={`mt-3 ${secondaryBtn}`}>{busy ? 'Loading…' : 'Show older'}</button>}
     </div>
   );
 }

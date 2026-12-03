@@ -1,7 +1,11 @@
 'use client';
 import { useState } from 'react';
+import { ActionButton } from '@/components/ActionButton';
 import { AssigneeSelect } from '@/components/AssigneeSelect';
-import { inputCls, Modal, primaryBtn, quietBtn } from '@/components/Modal';
+import { Avatar, RolePill } from '@/components/Details';
+import { Modal } from '@/components/Modal';
+import { SkeletonRows } from '@/components/Skeleton';
+import { chipSelectCls, errorCls, headingCls, listCls, pillCls, primaryBtn, quietBtn, toneCls } from '@/components/ui';
 import { ROLE_LABEL, type ChamberRole, type Member } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useDiary } from '@/lib/diary';
@@ -24,27 +28,30 @@ export function Members() {
 
   return (
     <section>
-      <h2 className="mb-2 font-medium">Members</h2>
-      {loadError && <p role="alert" className="mb-2 text-sm text-red-600">{loadError}</p>}
-      {members === null ? <p className="text-sm text-stone-500">Loading…</p> : (
-        <ul className="divide-y divide-stone-200 rounded-lg border border-stone-200 bg-white dark:divide-stone-800 dark:border-stone-800 dark:bg-stone-900">
+      <h2 className={`mb-2 text-lg ${headingCls}`}>Members</h2>
+      {loadError && <p role="alert" className={`mb-2 ${errorCls}`}>{loadError}</p>}
+      {members === null ? <SkeletonRows rows={2} /> : (
+        <ul className={listCls}>
           {members.map((m) => (
             <li key={m.userId} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-              <div>
-                <p className="font-medium">{m.name}{m.userId === me?.id && <span className="ml-1 text-sm font-normal text-stone-500">(you)</span>}</p>
-                <p className="text-sm text-stone-500">{m.email}{m.upcomingHearings > 0 && ` · ${m.upcomingHearings} upcoming hearing${m.upcomingHearings > 1 ? 's' : ''}`}</p>
+              <div className="flex min-w-0 items-center gap-3">
+                <Avatar name={m.name} className="size-10 text-base" />
+                <div className="min-w-0">
+                  <p className="break-words font-semibold text-fg">{m.name}{m.userId === me?.id && <span className="ml-1 text-sm font-normal text-fg-muted">(you)</span>}</p>
+                  <p className="break-all text-sm text-fg-muted">{m.email}</p>
+                  {m.upcomingHearings > 0 && <span className={`mt-1 ${pillCls} ${toneCls.primary}`}>{m.upcomingHearings} upcoming hearing{m.upcomingHearings > 1 ? 's' : ''}</span>}
+                </div>
               </div>
               {manage ? (
                 <div className="flex items-center gap-2">
-                  <div className="w-36">
-                    <select aria-label={`Role of ${m.name}`} className={inputCls} value={m.role}
-                      onChange={(e) => setPending({ member: m, role: e.target.value as ChamberRole })}>
-                      {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
-                    </select>
-                  </div>
-                  <button onClick={() => setPending({ member: m, role: null })} className="text-sm text-stone-500 hover:text-red-600">Remove</button>
+                  {/* The role pill, which whoever may manage members can change. */}
+                  <select aria-label={`Role of ${m.name}`} className={`rounded-full px-3 py-1 ${chipSelectCls} ${m.role === 'PARTNER' ? toneCls.primary : toneCls.neutral}`} value={m.role}
+                    onChange={(e) => setPending({ member: m, role: e.target.value as ChamberRole })}>
+                    {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
+                  </select>
+                  <ActionButton icon="userMinus" label="Remove" tone="danger" onClick={() => setPending({ member: m, role: null })} />
                 </div>
-              ) : <span className="text-sm text-stone-600 dark:text-stone-300">{ROLE_LABEL[m.role]}</span>}
+              ) : <RolePill role={m.role} />}
             </li>
           ))}
         </ul>
@@ -88,15 +95,15 @@ function ConfirmChange({ pending: { member, role }, members, onClose, onConfirm 
   return (
     <Modal title={title} onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
-        {role === null && <p className="text-sm text-stone-600 dark:text-stone-300">{self ? 'You lose' : 'They lose'} access to this chamber at once. Past hearings and history are kept.</p>}
-        {self && role !== null && <p className="text-sm text-stone-600 dark:text-stone-300">This changes what you can do here.</p>}
+        {role === null && <p className="text-sm text-fg-soft">{self ? 'You lose' : 'They lose'} access to this chamber at once. Past hearings and history are kept.</p>}
+        {self && role !== null && <p className="text-sm text-fg-soft">This changes what you can do here.</p>}
         {needsReplacement && (
           <>
             <p className="text-sm">{member.upcomingHearings} upcoming hearing{member.upcomingHearings > 1 ? 's need' : ' needs'} a new lawyer.</p>
             <AssigneeSelect label="Hand over to" members={members.filter((m) => m.userId !== member.userId)} value={replacement} onChange={setReplacement} />
           </>
         )}
-        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+        {error && <p role="alert" className={errorCls}>{error}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onClose} className={quietBtn}>Cancel</button>
           <button disabled={busy} className={primaryBtn}>{busy ? 'Saving…' : role === null ? 'Remove' : 'Change role'}</button>

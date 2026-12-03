@@ -2,12 +2,11 @@
 import { useEffect, useState } from 'react';
 import { AssigneeSelect } from '@/components/AssigneeSelect';
 import { DraftConflicts } from '@/components/Conflicts';
+import { errorCls, inputCls, overlayCls, panelCls, primaryBtn, quietBtn } from '@/components/ui';
 import type { Hearing } from '@/lib/api';
 import { useDiary } from '@/lib/diary';
 import { useMembers } from '@/lib/members';
 import { useApi, useWorkspace } from '@/lib/workspace';
-
-const inputCls = 'w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100';
 
 export function EditHearing({ hearing, onClose }: { hearing: Hearing; onClose(): void }) {
   const { bump } = useDiary();
@@ -46,11 +45,11 @@ export function EditHearing({ hearing, onClose }: { hearing: Hearing; onClose():
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-4 pt-[10vh]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <form onSubmit={save} role="dialog" aria-label="Edit hearing" className="max-h-[85vh] w-full max-w-lg space-y-4 overflow-auto rounded-xl bg-white p-5 shadow-xl dark:bg-stone-950">
+    <div className={overlayCls} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <form onSubmit={save} role="dialog" aria-label="Edit hearing" className={panelCls}>
         <div>
           <h2 className="text-lg font-semibold">Edit hearing</h2>
-          <p className="text-sm text-stone-500">{hearing.case.title}</p>
+          <p className="text-sm text-fg-muted">{hearing.case.title}</p>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <label className="text-sm">Date<input type="date" required className={inputCls} value={date} onChange={(e) => setDate(e.target.value)} /></label>
@@ -69,7 +68,7 @@ export function EditHearing({ hearing, onClose }: { hearing: Hearing; onClose():
           {current.chamberId && (
             <div className="col-span-2">
               <AssigneeSelect members={members} value={assignee} onChange={setAssignee} current={hearing.assignedLawyer} disabled={!can('hearing:reassign')} />
-              {!can('hearing:reassign') && <p className="mt-1 text-xs text-stone-500">Only a Partner can change the lawyer.</p>}
+              {!can('hearing:reassign') && <p className="mt-1 text-xs text-fg-muted">Only a Partner can change the lawyer.</p>}
             </div>
           )}
         </div>
@@ -77,10 +76,10 @@ export function EditHearing({ hearing, onClose }: { hearing: Hearing; onClose():
         <DraftConflicts draft={status === 'SCHEDULED' && court.trim() && date
           ? { date, court: court.trim(), session, time: time || null, excludeHearingId: hearing.id, ...(current.chamberId ? { assignedLawyerId: assignee } : {}) }
           : null} />
-        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+        {error && <p role="alert" className={errorCls}>{error}</p>}
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded-md px-4 py-2 text-sm text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800">Cancel</button>
-          <button disabled={saving} className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60">{saving ? 'Saving…' : 'Save changes'}</button>
+          <button type="button" onClick={onClose} className={quietBtn}>Cancel</button>
+          <button disabled={saving} className={primaryBtn}>{saving ? 'Saving…' : 'Save changes'}</button>
         </div>
       </form>
     </div>

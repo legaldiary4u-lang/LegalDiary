@@ -2,13 +2,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { AssigneeSelect } from '@/components/AssigneeSelect';
 import { DraftConflicts } from '@/components/Conflicts';
+import { errorCls, inputCls, insetFocusCls, overlayCls, panelCls, primaryBtn, quietBtn } from '@/components/ui';
 import type { Case, Hearing } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useDiary } from '@/lib/diary';
 import { useMembers } from '@/lib/members';
 import { useApi, useWorkspace } from '@/lib/workspace';
-
-const inputCls = 'w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100';
 
 export function QuickAdd() {
   const { quickAddOpen, setQuickAddOpen } = useDiary();
@@ -100,11 +99,11 @@ function QuickAddForm() {
   const exact = results.some((r) => r.title.toLowerCase() === query.trim().toLowerCase());
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-4 pt-[10vh]" onMouseDown={(e) => e.target === e.currentTarget && setQuickAddOpen(false)}>
-      <form onSubmit={save} role="dialog" aria-label="Add hearing date" className="max-h-[85vh] w-full max-w-lg space-y-4 overflow-auto rounded-xl bg-white p-5 shadow-xl dark:bg-stone-950">
+    <div className={overlayCls} onMouseDown={(e) => e.target === e.currentTarget && setQuickAddOpen(false)}>
+      <form onSubmit={save} role="dialog" aria-label="Add hearing date" className={panelCls}>
         <div>
           <h2 className="text-lg font-semibold">Add hearing date</h2>
-          <p className="text-sm text-stone-500">Adding to: <span className="font-medium">{current.label}</span></p>
+          <p className="text-sm text-fg-muted">Adding to: <span className="font-medium">{current.label}</span></p>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <label className="col-span-2 text-sm">Case
@@ -112,18 +111,18 @@ function QuickAddForm() {
               <input ref={searchRef} className={inputCls} value={query} autoComplete="off" placeholder="Search or type a new case name"
                 onChange={(e) => { setQuery(e.target.value); setPicked(null); }} />
               {!picked && query.trim() !== '' && (
-                <ul className="absolute z-10 mt-1 max-h-48 w-full overflow-auto rounded-md border border-stone-200 bg-white shadow dark:border-stone-700 dark:bg-stone-900">
+                <ul className="absolute z-10 mt-1 max-h-48 w-full overflow-auto rounded-md border border-line-control bg-surface shadow-lg">
                   {results.map((r) => (
-                    <li key={r.id}><button type="button" onClick={() => pick(r)} className="block w-full px-3 py-2 text-left text-sm hover:bg-indigo-50 dark:hover:bg-stone-800">
-                      {r.title}{r.caseNumber && <span className="ml-2 text-stone-500">{r.caseNumber}</span>}</button></li>
+                    <li key={r.id}><button type="button" onClick={() => pick(r)} className={`block w-full px-3 py-2 text-left text-sm transition-colors hover:bg-primary-soft pointer-coarse:py-3 ${insetFocusCls}`}>
+                      {r.title}{r.caseNumber && <span className="ml-2 text-fg-soft">{r.caseNumber}</span>}</button></li>
                   ))}
-                  {!exact && <li className="px-3 py-2 text-sm text-stone-500">Saving will create new case “{query.trim()}”</li>}
+                  {!exact && <li className="px-3 py-2 text-sm text-fg-muted">Saving will create new case “{query.trim()}”</li>}
                 </ul>
               )}
             </div>
           </label>
-          <label className="text-sm">Date<input type="date" required className={inputCls} value={hearingDate} onChange={(e) => setHearingDate(e.target.value)} /></label>
-          <label className="text-sm">Court<input required className={inputCls} value={court} onChange={(e) => setCourt(e.target.value)} placeholder="e.g. Delhi High Court" /></label>
+          <label className="col-span-2 text-sm sm:col-span-1">Date<input type="date" required className={inputCls} value={hearingDate} onChange={(e) => setHearingDate(e.target.value)} /></label>
+          <label className="col-span-2 text-sm sm:col-span-1">Court<input required className={inputCls} value={court} onChange={(e) => setCourt(e.target.value)} placeholder="e.g. Delhi High Court" /></label>
           <label className="text-sm">Session
             <select className={inputCls} value={session} onChange={(e) => setSession(e.target.value as Hearing['session'])}>
               <option value="UNSPECIFIED">Any</option><option value="MORNING">Morning</option><option value="AFTERNOON">Afternoon</option>
@@ -136,10 +135,10 @@ function QuickAddForm() {
         <DraftConflicts draft={court.trim() && hearingDate && (!current.chamberId || assignee)
           ? { date: hearingDate, court: court.trim(), session, time: time || null, ...(current.chamberId ? { assignedLawyerId: assignee } : {}) }
           : null} />
-        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+        {error && <p role="alert" className={errorCls}>{error}</p>}
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={() => setQuickAddOpen(false)} className="rounded-md px-4 py-2 text-sm text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800">Cancel</button>
-          <button disabled={saving} className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60">{saving ? 'Saving…' : 'Save'}</button>
+          <button type="button" onClick={() => setQuickAddOpen(false)} className={quietBtn}>Cancel</button>
+          <button disabled={saving} className={primaryBtn}>{saving ? 'Saving…' : 'Save'}</button>
         </div>
       </form>
     </div>

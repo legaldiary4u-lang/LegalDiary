@@ -1,5 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { Icon } from '@/components/Icon';
+import { toneCls } from '@/components/ui';
 import type { Certainty, Conflict, ConflictSide, DraftClash, Hearing } from '@/lib/api';
 import { fmtSlot } from '@/lib/dates';
 import { useDiary } from '@/lib/diary';
@@ -11,17 +13,22 @@ export const CERTAINTY_LABEL: Record<Certainty, string> = { CONFIRMED: 'Conflict
 function Side({ side }: { side: ConflictSide }) {
   const { all } = useWorkspace();
   const slot = fmtSlot(side.session, side.time) || 'no time set';
-  if (!side.visible) return <>busy in another diary ({slot})</>;
+  const when = <strong className="font-semibold">{slot}</strong>;
+  if (!side.visible) return <>busy in another diary ({when})</>;
   const diary = all.find((w) => w.id === side.workspace)?.label;
-  return <>{[side.caseTitle, side.court, slot, diary].filter(Boolean).join(' · ')}</>;
+  const what = [side.caseTitle, side.court].filter(Boolean).join(' · ');
+  return <>{what && `${what} · `}{when}{diary && ` · ${diary}`}</>;
 }
 
 export function ConflictNotes({ clashes }: { clashes: DraftClash[] }) {
   if (!clashes.length) return null;
   return (
-    <ul className="mt-3 space-y-1 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+    <ul className={`mt-3 space-y-1.5 rounded-md border border-l-4 border-warning-line px-3 py-2 text-sm ${toneCls.warning}`}>
       {clashes.map((c, i) => (
-        <li key={i}><span className="font-medium">{CERTAINTY_LABEL[c.certainty]}:</span> <Side side={c.hearing} /></li>
+        <li key={i} className="flex gap-2">
+          <Icon name="alert" className="mt-0.5 size-4" />
+          <span className="min-w-0 break-words"><span className="font-semibold">{CERTAINTY_LABEL[c.certainty]}:</span> <Side side={c.hearing} /></span>
+        </li>
       ))}
     </ul>
   );
@@ -44,6 +51,9 @@ export function useDayConflicts(date: string) {
   const current = loaded?.date === date ? loaded : null;
   return {
     failed: current?.failed ?? false,
+    /** False until the first answer for this day has arrived. */
+    ready: current !== null,
+    count: current?.items.length ?? 0,
     /** Either side may be the hearing asked about, when both are in this diary. */
     of: (hearingId: string): DraftClash[] => (current?.items ?? []).flatMap(({ certainty, hearings }) =>
       hearings.flatMap((side, i) => (side.visible && side.hearingId === hearingId ? [{ certainty, hearing: hearings[1 - i] }] : []))),
@@ -75,6 +85,6 @@ export function DraftConflicts({ draft }: { draft: HearingDraft | null }) {
 
   // An answer about an earlier draft is not shown.
   if (!body || checked?.body !== body) return null;
-  if (checked.clashes === null) return <p role="status" className="text-sm text-stone-500">Couldn’t check for conflicts. You can still save.</p>;
+  if (checked.clashes === null) return <p role="status" className="text-sm text-fg-muted">Couldn’t check for conflicts. You can still save.</p>;
   return <div role="status"><ConflictNotes clashes={checked.clashes} /></div>;
 }

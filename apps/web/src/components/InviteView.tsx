@@ -2,7 +2,9 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { primaryBtn, quietBtn } from '@/components/Modal';
+import { LogoMark } from '@/components/Icon';
+import { SkeletonRows } from '@/components/Skeleton';
+import { errorCls, headingCls, linkBtn, primaryBtn, quietBtn } from '@/components/ui';
 import { api, ApiError, ROLE_LABEL, type ChamberRole } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { pendingInvite } from '@/lib/invite';
@@ -63,9 +65,9 @@ export function InviteView() {
   const state = answer && answer.token === token && answer.userId === userId ? answer : null;
 
   let body;
-  if (loading || token === undefined) body = <p className="text-sm text-stone-500">Loading…</p>;
+  if (loading || token === undefined) body = <SkeletonRows rows={1} />;
   else if (unreachable && !me) body = <><p role="alert" className="text-sm">Can’t reach the server.</p><button onClick={retry} className={quietBtn}>Try again</button></>;
-  else if (!token) body = <><p className="text-sm">Open the invite link you were sent.</p><Link href="/" className="text-sm text-indigo-600 hover:underline">Go to your diary</Link></>;
+  else if (!token) body = <><p className="text-sm">Open the invite link you were sent.</p><Link href="/" className={linkBtn}>Go to your diary</Link></>;
   else if (!me) {
     body = (
       <>
@@ -73,7 +75,7 @@ export function InviteView() {
         <div className="flex gap-2"><Link href="/login" className={primaryBtn}>Sign in</Link><Link href="/signup" className={quietBtn}>Create account</Link></div>
       </>
     );
-  } else if (!state) body = <p className="text-sm text-stone-500">Checking the invite…</p>;
+  } else if (!state) body = <p className="text-sm text-fg-muted">Checking the invite…</p>;
   else if (state.preview) {
     body = (
       <>
@@ -87,7 +89,7 @@ export function InviteView() {
   } else {
     body = (
       <>
-        <p role="alert" className="text-sm text-red-600">{state.error}</p>
+        <p role="alert" className={errorCls}>{state.error}</p>
         {state.wrongAccount && <p className="text-sm">You are signed in as {me.email}. Sign out, then sign in with the invited address.</p>}
         <div className="flex gap-2">
           {state.wrongAccount && <button onClick={() => logout().then(() => router.replace('/login')).catch(() => {})} className={primaryBtn}>Sign out</button>}
@@ -99,7 +101,7 @@ export function InviteView() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-4 px-4">
-      <h1 className="text-2xl font-semibold">Chamber invite</h1>
+      <div className="flex items-center gap-3"><LogoMark className="size-10" /><h1 className={`text-2xl ${headingCls}`}>Chamber invite</h1></div>
       {body}
     </main>
   );

@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { inputCls, primaryBtn } from '@/components/Modal';
+import { errorCls, inputCls, primaryBtn } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useWorkspace } from '@/lib/workspace';
@@ -33,8 +33,8 @@ export function CreateChamber() {
         </div>
         <button disabled={busy || !name.trim()} className={primaryBtn}>{busy ? 'Creating…' : 'Create'}</button>
       </div>
-      <p className="text-xs text-stone-500">You become its Partner and can invite others.</p>
-      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      <p className="text-xs text-fg-muted">You become its Partner and can invite others.</p>
+      {error && <p role="alert" className={errorCls}>{error}</p>}
     </form>
   );
 }

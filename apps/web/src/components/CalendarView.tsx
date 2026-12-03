@@ -1,11 +1,20 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
+import { arrowBtn, errorCls, focusCls, headingCls } from '@/components/ui';
 import { fromISO, pad, today, toISO } from '@/lib/dates';
 import { useDiary } from '@/lib/diary';
 import { useApi } from '@/lib/workspace';
 
 const HEAVY = 4; // hearings in a day considered "heavily booked"
+
+/** A day's fill by how booked it is. A past day is paler with quieter text, not see-through, so it stays readable. */
+const TONE = {
+  loading: { now: 'bg-secondary', past: 'bg-secondary' },
+  free: { now: 'bg-success-soft text-success', past: 'bg-success-soft/50 text-fg-muted' },
+  busy: { now: 'bg-secondary-hover text-fg', past: 'bg-secondary-hover/50 text-fg-muted' },
+  heavy: { now: 'bg-danger-soft text-danger', past: 'bg-danger-soft/50 text-fg-muted' },
+};
 
 export function CalendarView() {
   const { date, setDate, version } = useDiary();
@@ -37,27 +46,35 @@ export function CalendarView() {
   return (
     <div>
       <div className="mb-4 flex items-center gap-2">
-        <button onClick={() => shift(-1)} aria-label="Previous month" className="rounded-md border border-stone-300 px-3 py-1.5 text-sm dark:border-stone-700">←</button>
-        <h1 className="min-w-44 text-center text-xl font-semibold">{new Date(cursor.y, cursor.m, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</h1>
-        <button onClick={() => shift(1)} aria-label="Next month" className="rounded-md border border-stone-300 px-3 py-1.5 text-sm dark:border-stone-700">→</button>
+        <button onClick={() => shift(-1)} aria-label="Previous month" className={arrowBtn}>←</button>
+        <h1 className={`min-w-44 text-center text-xl ${headingCls}`}>{new Date(cursor.y, cursor.m, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</h1>
+        <button onClick={() => shift(1)} aria-label="Next month" className={arrowBtn}>→</button>
       </div>
-      <div className="mb-3 flex gap-4 text-xs text-stone-500">
-        <span><i className="mr-1 inline-block h-3 w-3 rounded bg-emerald-200 align-middle dark:bg-emerald-900" />Free</span>
-        <span><i className="mr-1 inline-block h-3 w-3 rounded bg-stone-200 align-middle dark:bg-stone-700" />Some hearings</span>
-        <span><i className="mr-1 inline-block h-3 w-3 rounded bg-red-200 align-middle dark:bg-red-900" />Heavily booked ({HEAVY}+)</span>
+      <div className="mb-3 flex gap-4 text-xs text-fg-muted">
+        <span><i className="mr-1 inline-block h-3 w-3 rounded bg-success-soft align-middle inset-ring inset-ring-success" />Free</span>
+        <span><i className="mr-1 inline-block h-3 w-3 rounded bg-secondary-hover align-middle inset-ring inset-ring-line-control" />Some hearings</span>
+        <span><i className="mr-1 inline-block h-3 w-3 rounded bg-danger-soft align-middle inset-ring inset-ring-danger" />Heavily booked ({HEAVY}+)</span>
       </div>
-      {error && <p role="alert" className="mb-3 text-sm text-red-600">{error}</p>}
-      <div className="grid grid-cols-7 gap-1 text-center text-xs text-stone-500">
+      {error && <p role="alert" className={`mb-3 ${errorCls}`}>{error}</p>}
+      <div className="grid grid-cols-7 gap-1 text-center text-xs text-fg-muted">
         {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => <div key={d} className="py-1">{d}</div>)}
         {cells.map((d, i) => {
           if (!d) return <div key={i} />;
           const n = counts?.[d] ?? 0;
-          const tone = counts === null ? 'bg-stone-100 dark:bg-stone-900' : n === 0 ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200' : n >= HEAVY ? 'bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200' : 'bg-stone-200 text-stone-900 dark:bg-stone-800 dark:text-stone-100';
+          const booked = counts === null ? 'loading' : n === 0 ? 'free' : n >= HEAVY ? 'heavy' : 'busy';
+          const tone = TONE[booked][d < t ? 'past' : 'now'];
           return (
             <button key={d} onClick={() => { setDate(d); router.push('/'); }} aria-label={`${d}: ${n} hearings`}
-              className={`flex h-20 flex-col items-center justify-center rounded-md text-sm hover:ring-2 hover:ring-indigo-500 ${tone} ${d === t ? 'ring-2 ring-indigo-600' : ''} ${d < t ? 'opacity-60' : ''}`}>
-              <span className="font-medium">{Number(d.slice(8))}</span>
-              {counts !== null && n > 0 && <span className="text-xs">{n} hearing{n > 1 ? 's' : ''}</span>}
+              aria-current={d === t ? 'date' : undefined}
+              className={`flex h-16 min-w-0 flex-col items-center justify-center rounded-md text-sm transition hover:shadow-md hover:inset-ring-2 hover:inset-ring-line-control sm:h-20 ${focusCls} ${tone}`}>
+              {/* Today is a filled circle, so it cannot be mistaken for the focus ring. */}
+              <span className={d === t ? 'flex size-7 items-center justify-center rounded-full bg-primary font-semibold text-on-primary' : 'font-medium'}>{Number(d.slice(8))}</span>
+              {/* A phone cell has room for the number only; the full count is in the label above. */}
+              {counts !== null && n > 0 && (
+                <span className="rounded-full bg-surface px-1.5 text-xs font-semibold sm:px-1 lg:px-2">
+                  {n}<span className="hidden sm:inline"> hearing{n > 1 ? 's' : ''}</span>
+                </span>
+              )}
             </button>
           );
         })}

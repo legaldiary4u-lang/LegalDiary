@@ -1,20 +1,23 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { ActionButton } from '@/components/ActionButton';
 import { CopyHearing, useCopyTargets } from '@/components/CopyHearing';
 import { ConflictNotes, useDayConflicts } from '@/components/Conflicts';
+import { EmptyState } from '@/components/EmptyState';
+import { CaseNo, Meta, PersonChip, TimeBlock } from '@/components/Details';
+import { nextHearing, nowHHMM } from '@/components/DaySummary';
 import { EditHearing } from '@/components/EditHearing';
 import { HistoryDialog } from '@/components/HistoryDialog';
+import { SkeletonRows } from '@/components/Skeleton';
+import { arrowBtn, chipSelectCls, controlCls, errorCls, headingCls, linkBtn, surfaceCls, pillCls, toneCls } from '@/components/ui';
 import type { Hearing } from '@/lib/api';
-import { addDays, fmtDay, fmtLong, fmtSlot, fmtStamp, today } from '@/lib/dates';
+import { addDays, fmtDay, fmtLong, fmtStamp, today } from '@/lib/dates';
 import { useDiary } from '@/lib/diary';
 import { useApi, useWorkspace } from '@/lib/workspace';
 
 const STATUS: Hearing['status'][] = ['SCHEDULED', 'HEARD', 'ADJOURNED', 'CANCELLED'];
-const badge: Record<Hearing['status'], string> = {
-  SCHEDULED: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300',
-  HEARD: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
-  ADJOURNED: 'bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
-  CANCELLED: 'bg-stone-100 text-stone-500 dark:bg-stone-800 dark:text-stone-400',
+const STATUS_TONE: Record<Hearing['status'], string> = {
+  SCHEDULED: toneCls.primary, HEARD: toneCls.success, ADJOURNED: toneCls.warning, CANCELLED: toneCls.neutral,
 };
 
 export function CauseList() {
@@ -30,6 +33,8 @@ export function CauseList() {
   const conflicts = useDayConflicts(date);
   // Treat data for another date as "still loading" instead of resetting state in an effect.
   const items = loaded?.date === date ? loaded.items : null;
+  // Only today has a "next" hearing; the rule is the one the day summary uses.
+  const nextId = items && date === today() ? nextHearing(items, nowHHMM())?.id : undefined;
 
   useEffect(() => {
     let live = true;
@@ -49,51 +54,65 @@ export function CauseList() {
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-center gap-2">
-        <button onClick={() => setDate(addDays(date, -1))} aria-label="Previous day" className="rounded-md border border-stone-300 px-3 py-1.5 text-sm dark:border-stone-700">←</button>
-        <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} aria-label="Date" className="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm dark:border-stone-700 dark:bg-stone-900" />
-        <button onClick={() => setDate(addDays(date, 1))} aria-label="Next day" className="rounded-md border border-stone-300 px-3 py-1.5 text-sm dark:border-stone-700">→</button>
-        <button onClick={() => setDate(today())} className="rounded-md px-3 py-1.5 text-sm text-indigo-600 hover:bg-indigo-50 dark:hover:bg-stone-800">Today</button>
+      <div className="mb-5 flex flex-wrap items-center gap-1 sm:gap-2">
+        <button onClick={() => setDate(addDays(date, -1))} aria-label="Previous day" className={arrowBtn}>←</button>
+        <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} aria-label="Date" className={`px-3 py-1.5 pointer-coarse:px-2 ${controlCls}`} />
+        <button onClick={() => setDate(addDays(date, 1))} aria-label="Next day" className={arrowBtn}>→</button>
+        <button onClick={() => setDate(today())} className={`px-3 py-1.5 hover:bg-primary-soft pointer-coarse:px-2 ${linkBtn}`}>Today</button>
       </div>
-      <h1 className="mb-4 text-xl font-semibold">{fmtLong(date)}</h1>
-      {error && <p role="alert" className="mb-3 text-sm text-red-600">{error}</p>}
-      {conflicts.failed && <p role="alert" className="mb-3 text-sm text-amber-800 dark:text-amber-300">Couldn’t check this day for conflicts.</p>}
-      {items === null ? <p className="text-sm text-stone-500">Loading…</p> : items.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-stone-300 p-8 text-center dark:border-stone-700">
-          <p className="text-stone-600 dark:text-stone-300">No hearings on this day — you’re free.</p>
-          {can('hearing:create') && <button onClick={() => setQuickAddOpen(true)} className="mt-3 text-sm font-medium text-indigo-600 hover:underline">Add a hearing</button>}
-        </div>
+      <h1 className={`mb-4 text-xl ${headingCls}`}>{fmtLong(date)}</h1>
+      {error && <p role="alert" className={`mb-3 ${errorCls}`}>{error}</p>}
+      {conflicts.failed && <p role="alert" className="mb-3 text-sm text-warning">Couldn’t check this day for conflicts.</p>}
+      {items === null ? <SkeletonRows /> : items.length === 0 ? (
+        <EmptyState icon="calendar" title="No hearings on this day — you’re free.">
+          {can('hearing:create') && <button onClick={() => setQuickAddOpen(true)} className={linkBtn}>Add a hearing</button>}
+        </EmptyState>
       ) : (
         <ul className="space-y-3">
-          {items.map((h) => (
-            <li key={h.id} className="rounded-lg border border-stone-200 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="font-medium">{h.case.title}</p>
-                  <p className="text-sm text-stone-500">
-                    {[h.case.caseNumber, h.court, h.courtroom && `Room ${h.courtroom}`, h.judge && `Hon. ${h.judge}`].filter(Boolean).join(' · ')}
-                  </p>
-                  <p className="mt-1 text-sm text-stone-500">{fmtSlot(h.session, h.time)}</p>
-                  {current.chamberId && (
-                    <>
-                      <p className="text-sm text-stone-600 dark:text-stone-300">Lawyer: {h.assignedLawyer?.name ?? 'Unknown'}</p>
-                      {h.updatedBy && <p className="text-xs text-stone-500">Last updated by {h.updatedBy.name} · {fmtStamp(h.updatedAt)}</p>}
-                    </>
-                  )}
+          {items.map((h) => {
+            // A finished or cancelled hearing steps back, so the ones still to come are read first.
+            const quiet = h.status === 'HEARD' || h.status === 'CANCELLED';
+            return (
+              <li key={h.id} className={`p-3 sm:p-4 ${surfaceCls}`}>
+                <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
+                  <TimeBlock session={h.session} time={h.time} status={h.status} />
+                  <div className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1 basis-64 space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className={`min-w-0 break-words text-lg font-semibold leading-snug ${quiet ? 'text-fg-muted' : 'text-fg'}`}>{h.case.title}</p>
+                        {h.id === nextId && <span className={`${pillCls} bg-primary text-on-primary forced-colors:border`}>Next</span>}
+                      </div>
+                      <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-sm ${quiet ? 'text-fg-muted' : 'text-fg-soft'}`}>
+                        {h.case.caseNumber && <CaseNo>{h.case.caseNumber}</CaseNo>}
+                        <Meta icon="chamber">{h.court}</Meta>
+                        {h.courtroom && <Meta icon="door">Room {h.courtroom}</Meta>}
+                        {h.judge && <Meta icon="user">Hon. {h.judge}</Meta>}
+                      </div>
+                      {current.chamberId && (
+                        <>
+                          <p className="flex max-w-full"><span className="sr-only">Lawyer: </span><PersonChip name={h.assignedLawyer?.name ?? 'Unknown'} /></p>
+                          {h.updatedBy && <p className="text-xs text-fg-muted">Last updated by {h.updatedBy.name} · {fmtStamp(h.updatedAt)}</p>}
+                        </>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select value={h.status} disabled={!can('hearing:update')} onChange={(e) => setStatus(h, e.target.value as Hearing['status'])} aria-label="Status" className={`rounded-full px-3 py-1 ${chipSelectCls} ${STATUS_TONE[h.status]}`}>
+                        {STATUS.map((s) => <option key={s} value={s}>{s[0] + s.slice(1).toLowerCase()}</option>)}
+                      </select>
+                      {/* Kept together, so on a phone they move under the status as one row. */}
+                      <div className="flex flex-wrap items-center gap-1">
+                        {can('hearing:update') && <ActionButton icon="pencil" label="Edit" onClick={() => setEditing(h)} />}
+                        {canCopy && <ActionButton icon="copy" label="Copy" onClick={() => setCopying(h)} />}
+                        {can('audit:read') && <ActionButton icon="history" label="History" onClick={() => setHistory(h)} />}
+                        {can('hearing:delete') && <ActionButton icon="trash" label="Delete" tone="danger" onClick={() => remove(h)} />}
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <select value={h.status} disabled={!can('hearing:update')} onChange={(e) => setStatus(h, e.target.value as Hearing['status'])} aria-label="Status" className={`rounded-full border-0 px-3 py-1 text-xs font-medium ${badge[h.status]}`}>
-                    {STATUS.map((s) => <option key={s} value={s}>{s[0] + s.slice(1).toLowerCase()}</option>)}
-                  </select>
-                  {can('hearing:update') && <button onClick={() => setEditing(h)} className="text-sm text-stone-500 hover:text-indigo-600">Edit</button>}
-                  {canCopy && <button onClick={() => setCopying(h)} className="text-sm text-stone-500 hover:text-indigo-600">Copy</button>}
-                  {can('audit:read') && <button onClick={() => setHistory(h)} className="text-sm text-stone-500 hover:text-indigo-600">History</button>}
-                  {can('hearing:delete') && <button onClick={() => remove(h)} className="text-sm text-stone-500 hover:text-red-600">Delete</button>}
-                </div>
-              </div>
-              <ConflictNotes clashes={conflicts.of(h.id)} />
-            </li>
-          ))}
+                <ConflictNotes clashes={conflicts.of(h.id)} />
+              </li>
+            );
+          })}
         </ul>
       )}
       {editing && <EditHearing key={editing.id} hearing={editing} onClose={() => setEditing(null)} />}

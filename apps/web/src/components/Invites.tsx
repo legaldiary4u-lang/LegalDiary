@@ -1,7 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { RolePill } from '@/components/Details';
 import { ROLES } from '@/components/Members';
-import { inputCls, primaryBtn, quietBtn } from '@/components/Modal';
+import { ActionButton } from '@/components/ActionButton';
+import { errorCls, inputCls, listCls, pillCls, primaryBtn, secondaryBtn, toneCls } from '@/components/ui';
 import { ROLE_LABEL, type ChamberRole, type Invite } from '@/lib/api';
 import { fmtStamp } from '@/lib/dates';
 import { useDiary } from '@/lib/diary';
@@ -58,23 +60,29 @@ export function Invites() {
         </div>
         <button disabled={busy} className={primaryBtn}>{busy ? 'Creating…' : 'Create invite link'}</button>
       </form>
-      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className={errorCls}>{error}</p>}
       {link && (
-        <div className="space-y-2 rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-sm dark:border-stone-700 dark:bg-stone-900">
+        <div className="space-y-2 rounded-lg border border-primary bg-primary-soft p-3 text-sm">
           <p>Send this link to <span className="font-medium">{link.email}</span> yourself. No email is sent, and the link is shown only now.</p>
           <input readOnly value={link.url} aria-label="Invite link" onFocus={(e) => e.target.select()} className={inputCls} />
-          <button type="button" className={quietBtn} onClick={() => navigator.clipboard?.writeText(link.url).then(() => setCopied(true)).catch(() => {})}>{copied ? 'Copied' : 'Copy link'}</button>
+          <button type="button" className={secondaryBtn} onClick={() => navigator.clipboard?.writeText(link.url).then(() => setCopied(true)).catch(() => {})}>{copied ? 'Copied' : 'Copy link'}</button>
         </div>
       )}
       {items && items.length > 0 && (
-        <ul className="divide-y divide-stone-200 rounded-lg border border-stone-200 bg-white dark:divide-stone-800 dark:border-stone-800 dark:bg-stone-900">
+        <ul className={listCls}>
           {items.map((i) => (
             <li key={i.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
-              <div>
-                <p className="font-medium">{i.email} · {ROLE_LABEL[i.role]}</p>
-                <p className="text-stone-500">{i.expired ? 'Expired' : `Expires ${fmtStamp(i.expiresAt)}`}{i.invitedBy && ` · invited by ${i.invitedBy.name}`}</p>
+              <div className="min-w-0 space-y-1">
+                <p className="flex flex-wrap items-center gap-2">
+                  <span className="min-w-0 break-all font-semibold text-fg">{i.email}</span>
+                  <RolePill role={i.role} />
+                </p>
+                <p className="flex flex-wrap items-center gap-2 text-fg-muted">
+                  <span className={`${pillCls} ${i.expired ? toneCls.warning : toneCls.neutral}`}>{i.expired ? 'Expired' : `Expires ${fmtStamp(i.expiresAt)}`}</span>
+                  {i.invitedBy && <span className="text-xs">invited by {i.invitedBy.name}</span>}
+                </p>
               </div>
-              <button onClick={() => revoke(i)} className="text-stone-500 hover:text-red-600">{i.expired ? 'Clear' : 'Revoke'}</button>
+              <ActionButton icon="xCircle" label={i.expired ? 'Clear' : 'Revoke'} tone="danger" onClick={() => revoke(i)} />
             </li>
           ))}
         </ul>

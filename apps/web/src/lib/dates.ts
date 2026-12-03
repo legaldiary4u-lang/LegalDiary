@@ -11,3 +11,14 @@ const SESSION_LABEL = { UNSPECIFIED: '', MORNING: 'Morning', AFTERNOON: 'Afterno
 export const fmtSlot = (session: keyof typeof SESSION_LABEL, time: string | null) =>
   [SESSION_LABEL[session], time].filter(Boolean).join(' · ');
 export const fmtLong = (s: string) => fromISO(s).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const relative = new Intl.RelativeTimeFormat('en-IN', { numeric: 'auto' });
+/** How long ago a stored UTC timestamp was, for the last 7 days; the exact date and time after that. */
+export const relativeTime = (s: string, now = Date.now()) => {
+  const seconds = Math.floor((now - new Date(s).getTime()) / 1000);
+  // A stamp slightly ahead of this device's clock is "just now", not "in a minute".
+  if (seconds < 60) return 'just now';
+  if (seconds < 3600) return relative.format(-Math.floor(seconds / 60), 'minute');
+  if (seconds < 86_400) return relative.format(-Math.floor(seconds / 3600), 'hour');
+  if (seconds < 7 * 86_400) return relative.format(-Math.floor(seconds / 86_400), 'day');
+  return fmtStamp(s);
+};

@@ -1,7 +1,8 @@
 'use client';
 import { useState } from 'react';
 import { AssigneeSelect } from '@/components/AssigneeSelect';
-import { inputCls, Modal, primaryBtn, quietBtn } from '@/components/Modal';
+import { Modal } from '@/components/Modal';
+import { errorCls, inputCls, primaryBtn, quietBtn } from '@/components/ui';
 import type { Hearing } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { fmtDay } from '@/lib/dates';
@@ -53,8 +54,8 @@ export function CopyHearing({ hearing, onClose }: { hearing: Hearing; onClose():
               {targets.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
             </select></label>
           {toChamber && <AssigneeSelect members={members} value={assignee} onChange={setChosen} />}
-          <p className="text-sm text-stone-500">Only the case title, court, courtroom, judge and date are copied. Nothing else leaves this diary.</p>
-          {(error || membersError) && <p role="alert" className="text-sm text-red-600">{error || membersError}</p>}
+          <p className="text-sm text-fg-muted">Only the case title, court, courtroom, judge and date are copied. Nothing else leaves this diary.</p>
+          {(error || membersError) && <p role="alert" className={errorCls}>{error || membersError}</p>}
           <div className="flex justify-end gap-2">
             <button type="button" onClick={onClose} className={quietBtn}>Cancel</button>
             <button disabled={busy || !target} className={primaryBtn}>{busy ? 'Copying…' : 'Copy'}</button>

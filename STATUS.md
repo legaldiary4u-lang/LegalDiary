@@ -1,17 +1,17 @@
 # Project Status — Legal Case Diary & AI Summarizer
 
-**As of 1 Dec 2026** · Source: [TASKS.md](TASKS.md)
+**As of 3 Dec 2026** · Source: [TASKS.md](TASKS.md)
 
-## Overall: 27 of 48 tasks done (56%)
+## Overall: 32 of 53 tasks done (60%)
 
-`██████░░░░` ✅ **27 done** · 🔄 **0 in progress** · ⬜ **21 pending**
+`██████░░░░` ✅ **32 done** · 🔄 **0 in progress** · ⬜ **21 pending**
 
 | Phase | Done | Pending | Progress | Status |
 |---|:-:|:-:|---|---|
 | 0. Foundations | 8 | 0 | `██████████` 100% | ✅ Complete |
 | 1. Personal diary | 8 | 1 | `█████████░` 89% | 🟡 Waiting on 1.9 (deferred) |
 | 2. Chambers & roles | 7 | 0 | `██████████` 100% | ✅ Complete |
-| F. Delivery setup follow-ups | 1 | 4 | `██░░░░░░░░` 20% | 🟡 Waiting on F.2–F.5 (deferred) |
+| F. Delivery setup follow-ups | 6 | 4 | `██████░░░░` 60% | 🟡 Waiting on F.2–F.5 (deferred) |
 | 3. Conflicts & import | 3 | 0 | `██████████` 100% | ✅ Complete |
 | 4. AI summarizer | 0 | 7 | `░░░░░░░░░░` 0% | ⬜ Not started |
 | 5. Monetization | 0 | 5 | `░░░░░░░░░░` 0% | ⬜ Not started |
@@ -20,9 +20,8 @@
 ## What's next
 
 1. **Confirm the open decisions Phase 4 relies on** (AI approach and free AI limit, listed at the bottom).
-2. **4.1: PDF upload and storage**, the first task of Phase 4. Nothing in the repo sets up S3-compatible storage yet.
-3. **4.2: summarize background job**. It needs Redis and an Anthropic API key.
-4. **Before any deployment: F.5** (limited database user). It is deferred, like **F.2–F.4** and **1.9**.
+2. **4.1: PDF upload and storage**, the first task of Phase 4. Nothing in the repo sets up S3-compatible storage yet; **4.2** then needs Redis and an Anthropic API key.
+3. **Before any deployment: F.5** (limited database user). It is deferred, like **F.2–F.4** and **1.9**.
 
 ## Tasks by phase
 
@@ -56,12 +55,17 @@
 - ✅ **2.6** Member removal
 - ✅ **2.7** Exit check: role tests pass, audit log tamper-proof (permission scripts since removed)
 
-### Follow-ups — Delivery setup (1/5)
+### Follow-ups — Delivery setup (6/10)
 - ✅ **F.1** Commit and push to GitHub
 - ⬜ **F.2** Protect the main branch (deferred)
 - ⬜ **F.3** Pre-commit hook for lint and type checks (deferred)
 - ⬜ **F.4** CI on GitHub with a green run (deferred)
 - ⬜ **F.5** Limited database user before deployment (deferred; required before deployment)
+- ✅ **F.6** UI and screen sizes for phones, tablets and wide screens
+- ✅ **F.7** Colour system, contrast and interaction states
+- ✅ **F.8** UI visual refresh: brand, icons, sidebar, day summary 
+- ✅ **F.9** Row actions as icons with a tooltip
+- ✅ **F.10** Visual hierarchy for details
 
 ### Phase 3 — Conflicts & import (3/3)
 - ✅ **3.1** Hearing conflict detection
@@ -92,7 +96,7 @@
 
 ## Open decisions (1/7 confirmed)
 
-Not included in the 48 tasks. These were due before Phase 1; a default is chosen for most.
+Not included in the 50 tasks. These were due before Phase 1; a default is chosen for most.
 
 | Decision | Current default | Status |
 |---|---|---|

@@ -1,12 +1,15 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
+import { ActionButton } from '@/components/ActionButton';
+import { CaseNo, Meta } from '@/components/Details';
+import { EmptyState } from '@/components/EmptyState';
 import { HistoryDialog } from '@/components/HistoryDialog';
+import { SkeletonRows } from '@/components/Skeleton';
+import { errorCls, headingCls, inputCls, listCls, primaryBtn } from '@/components/ui';
 import type { Case } from '@/lib/api';
 import { fmtStamp } from '@/lib/dates';
 import { useDiary } from '@/lib/diary';
 import { useApi, useWorkspace } from '@/lib/workspace';
-
-const inputCls = 'rounded-md border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-700 dark:bg-stone-900';
 
 export function CaseDirectory() {
   const { version, bump } = useDiary();
@@ -36,26 +39,37 @@ export function CaseDirectory() {
 
   return (
     <div>
-      <h1 className="mb-4 text-xl font-semibold">Case directory</h1>
-      {can('case:create') && <form onSubmit={add} className="mb-4 flex flex-wrap gap-2">
-        <input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Case title (e.g. Sharma v. State)" className={`${inputCls} min-w-64 flex-1`} />
-        <input value={caseNumber} onChange={(e) => setCaseNumber(e.target.value)} placeholder="Case no. (optional)" className={inputCls} />
-        <button className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Add case</button>
+      <h1 className={`mb-4 text-xl ${headingCls}`}>Case directory</h1>
+      {can('case:create') && <form onSubmit={add} className="mb-4 flex max-w-3xl flex-wrap gap-2">
+        <div className="min-w-64 flex-1">
+          <input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Case title (e.g. Sharma v. State)" className={inputCls} />
+        </div>
+        <div className="w-48">
+          <input value={caseNumber} onChange={(e) => setCaseNumber(e.target.value)} placeholder="Case no. (optional)" className={inputCls} />
+        </div>
+        <button className={primaryBtn}>Add case</button>
       </form>}
-      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search cases" aria-label="Search cases" className={`${inputCls} mb-4 w-full`} />
-      {error && <p role="alert" className="mb-3 text-sm text-red-600">{error}</p>}
-      {items === null ? <p className="text-sm text-stone-500">Loading…</p> : items.length === 0 ? <p className="text-sm text-stone-500">No cases found.</p> : (
-        <ul className="divide-y divide-stone-200 rounded-lg border border-stone-200 bg-white dark:divide-stone-800 dark:border-stone-800 dark:bg-stone-900">
+      <div className="mb-4 max-w-3xl">
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search cases" aria-label="Search cases" className={inputCls} />
+      </div>
+      {error && <p role="alert" className={`mb-3 ${errorCls}`}>{error}</p>}
+      {items === null ? <SkeletonRows /> : items.length === 0 ? <EmptyState icon="cases" title="No cases found." /> : (
+        <ul className={listCls}>
           {items.map((c) => (
-            <li key={c.id} className="flex items-center justify-between gap-3 px-4 py-3">
-              <div>
-                <p className="font-medium">{c.title}</p>
-                <p className="text-sm text-stone-500">{[c.caseNumber, c.court].filter(Boolean).join(' · ')}</p>
-                {current.chamberId && c.updatedBy && <p className="text-xs text-stone-500">Last updated by {c.updatedBy.name} · {fmtStamp(c.updatedAt)}</p>}
+            <li key={c.id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+              <div className="min-w-0 space-y-1">
+                <p className="break-words font-semibold text-fg">{c.title}</p>
+                {(c.caseNumber || c.court) && (
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-fg-soft">
+                    {c.caseNumber && <CaseNo>{c.caseNumber}</CaseNo>}
+                    {c.court && <Meta icon="chamber">{c.court}</Meta>}
+                  </div>
+                )}
+                {current.chamberId && c.updatedBy && <p className="text-xs text-fg-muted">Last updated by {c.updatedBy.name} · {fmtStamp(c.updatedAt)}</p>}
               </div>
-              <div className="flex gap-3">
-                {can('audit:read') && <button onClick={() => setHistory(c)} className="text-sm text-stone-500 hover:text-indigo-600">History</button>}
-                {can('case:delete') && <button onClick={() => remove(c)} className="text-sm text-stone-500 hover:text-red-600">Delete</button>}
+              <div className="flex gap-1">
+                {can('audit:read') && <ActionButton icon="history" label="History" onClick={() => setHistory(c)} />}
+                {can('case:delete') && <ActionButton icon="trash" label="Delete" tone="danger" onClick={() => remove(c)} />}
               </div>
             </li>
           ))}

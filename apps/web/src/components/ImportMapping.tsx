@@ -1,5 +1,5 @@
 'use client';
-import { inputCls } from '@/components/Modal';
+import { inputCls, surfaceCls } from '@/components/ui';
 import type { ImportField, ImportInspection, ImportMapping as Mapping } from '@/lib/api';
 
 const FIELDS: { field: ImportField; label: string; required?: boolean; chamberOnly?: boolean }[] = [
@@ -32,7 +32,7 @@ export function ImportMapping({ file, mapping, chamber, onChange }: {
   };
   return (
     <>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid max-w-3xl gap-3 sm:grid-cols-2">
         {FIELDS.filter((f) => chamber || !f.chamberOnly).map(({ field, label, required }) => (
           <label key={field} className="text-sm">{label}{required && ' (required)'}
             <select className={inputCls} value={mapping[field] ?? ''} onChange={(e) => choose(field, e.target.value)}>
@@ -42,13 +42,13 @@ export function ImportMapping({ file, mapping, chamber, onChange }: {
           </label>
         ))}
       </div>
-      <div className="overflow-x-auto rounded-lg border border-stone-200 dark:border-stone-800">
+      <div className={`overflow-x-auto ${surfaceCls}`}>
         <table className="w-full text-left text-sm">
-          <caption className="px-3 py-2 text-left text-xs text-stone-500">First {file.sample.length} of {file.rowCount} rows</caption>
+          <caption className="px-3 py-2 text-left text-xs text-fg-muted">First {file.sample.length} of {file.rowCount} rows</caption>
           <thead><tr>{file.headers.map((_, i) => <th key={i} className="whitespace-nowrap px-3 py-2 font-medium">{name(i)}</th>)}</tr></thead>
           <tbody>
             {file.sample.map((r) => (
-              <tr key={r.row} className="border-t border-stone-200 dark:border-stone-800">
+              <tr key={r.row} className="border-t border-line">
                 {r.cells.map((c, i) => <td key={i} className="max-w-60 truncate px-3 py-2">{c}</td>)}
               </tr>
             ))}

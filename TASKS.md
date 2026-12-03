@@ -47,6 +47,11 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done. Every task has an 
 - [ ] **F.3** Pre-commit hook that runs lint and typecheck *(deferred 2026-12-01 at the owner's request)*
 - [ ] **F.4** Add `.github/workflows/ci.yml` on GitHub and get the first CI run green *(deferred 2026-12-01 at the owner's request; the saved token lacks the `workflow` permission, so add the file on the GitHub website or use a token that has it)*
 - [ ] **F.5** Before any deployment, set up a limited database user: reads and changes data, only adds to and reads `audit_log`, cannot change the schema; plus a check that proves it (`CLAUDE.md` rule 4) *(deferred 2026-12-01 at the owner's request; still required before any deployment)*
+- [x] **F.6** UI and screen sizes: phones, tablets and wide screens (web only; same colours and features; added 2026-12-01 at the owner's request; verified by the owner, 2026-12-03)
+- [x] **F.7** Colour system, contrast and interaction states (web only; same hues and layout; added 2026-12-01 at the owner's request; verified by the owner, 2026-12-03)
+- [x] **F.8** UI visual refresh: fonts and brand, icons, skeletons and empty states, sidebar and tab bar, day summary on the home page (web only; plan in `claude-docs/2026-12-03-001-ui-visual-refresh.md`; added 2026-12-03 at the owner's request; all 5 phases built, waiting for your check)
+- [x] **F.9** Row actions as icons: icon with a tooltip for a mouse, icon plus word on touch screens; cause list, case list, members and invites (web only; plan in `claude-docs/2026-12-03-002-row-action-icons.md`; added 2026-12-03 at the owner's request; verified by the owner, 2026-12-03)
+- [x] **F.10** Visual hierarchy for details: time block, strong titles, chips, icon-led details, role and status pills, relative times; cause list, case list, conflicts, activity, members, invites, import report (web only; plan in `claude-docs/2026-12-03-003-visual-hierarchy.md`; build after F.9; added 2026-12-03 at the owner's request; verified by the owner, 2026-12-03)
 
 ## Phase 3 — Conflict detection & bulk import
 - [x] **3.1** Conflict check across personal + chamber for same lawyer/time/different court (US7) *(built with warnings on the cause list and hearing forms; verified by the owner, 2026-12-01)*

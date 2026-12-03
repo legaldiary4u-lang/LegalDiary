@@ -1,7 +1,9 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { AuditList } from '@/components/AuditList';
-import { Modal, quietBtn } from '@/components/Modal';
+import { Modal } from '@/components/Modal';
+import { SkeletonRows } from '@/components/Skeleton';
+import { errorCls, quietBtn } from '@/components/ui';
 import type { AuditList as History } from '@/lib/api';
 import { useApi } from '@/lib/workspace';
 
@@ -18,9 +20,9 @@ export function HistoryDialog({ path, subtitle, onClose }: { path: string; subti
 
   return (
     <Modal title="Change history" subtitle={subtitle} onClose={onClose}>
-      {error ? <p role="alert" className="text-sm text-red-600">{error}</p>
-        : history === null ? <p className="text-sm text-stone-500">Loading…</p>
-        : history.items.length === 0 ? <p className="text-sm text-stone-500">No changes recorded.</p>
+      {error ? <p role="alert" className={errorCls}>{error}</p>
+        : history === null ? <SkeletonRows rows={2} />
+        : history.items.length === 0 ? <p className="text-sm text-fg-muted">No changes recorded.</p>
         : <AuditList {...history} />}
       <div className="flex justify-end"><button type="button" onClick={onClose} className={quietBtn}>Close</button></div>
     </Modal>

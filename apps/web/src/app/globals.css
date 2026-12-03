@@ -1,2 +1,129 @@
 @import "tailwindcss";
-@variant dark (@media (prefers-color-scheme: dark));
+
+/*
+ * Colours are named for what they do. Each is set here once for light and once for dark, so a component
+ * never needs a palette shade or a `dark:` colour class. Text colours meet WCAG AA (4.5:1) on the
+ * canvas, surface and secondary fills and on their own soft fill; `line-control` and `focus` meet 3:1.
+ * Text on `secondary-hover` uses `fg` or `fg-soft`, not `fg-muted`.
+ */
+:root {
+  /* Also darkens the browser's own parts: date and time pickers, dropdown lists, scrollbars. */
+  color-scheme: light dark;
+
+  --canvas: var(--color-stone-50);
+  --surface: var(--color-white);
+  --secondary: var(--color-stone-100);
+  --secondary-hover: var(--color-stone-200);
+
+  --fg: var(--color-stone-900);
+  --fg-soft: var(--color-stone-700);
+  --fg-muted: var(--color-stone-600);
+
+  --line: var(--color-stone-200);
+  --line-control: var(--color-stone-500);
+
+  --primary: var(--color-indigo-600);
+  --primary-hover: var(--color-indigo-700);
+  --on-primary: var(--color-white);
+  --primary-fg: var(--color-indigo-700);
+  --primary-soft: var(--color-indigo-50);
+  --focus: var(--color-indigo-600);
+
+  --danger: var(--color-red-700);
+  --danger-soft: var(--color-red-100);
+  --warning: var(--color-amber-900);
+  --warning-soft: var(--color-amber-50);
+  --warning-line: var(--color-amber-500);
+  --success: var(--color-emerald-800);
+  --success-soft: var(--color-emerald-100);
+
+  /* A chamber diary is marked apart from the personal one. */
+  --chamber: var(--color-amber-500);
+  --chamber-soft: var(--color-amber-100);
+  --chamber-fg: var(--color-amber-900);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: var(--color-stone-950);
+    --surface: var(--color-stone-900);
+    --secondary: var(--color-stone-800);
+    --secondary-hover: var(--color-stone-700);
+
+    --fg: var(--color-stone-100);
+    --fg-soft: var(--color-stone-300);
+    --fg-muted: var(--color-stone-400);
+
+    --line: var(--color-stone-800);
+
+    --primary-fg: var(--color-indigo-300);
+    --primary-soft: var(--color-indigo-950);
+    --focus: var(--color-indigo-400);
+
+    --danger: var(--color-red-400);
+    --danger-soft: var(--color-red-950);
+    --warning: var(--color-amber-200);
+    --warning-soft: var(--color-amber-950);
+    --success: var(--color-emerald-300);
+    --success-soft: var(--color-emerald-950);
+
+    --chamber-soft: var(--color-amber-950);
+    --chamber-fg: var(--color-amber-200);
+  }
+}
+
+/* Makes each colour above a Tailwind colour: `bg-surface`, `text-fg-muted`, `ring-focus` and so on. */
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-fg: var(--fg);
+  --color-fg-soft: var(--fg-soft);
+  --color-fg-muted: var(--fg-muted);
+  --color-line: var(--line);
+  --color-line-control: var(--line-control);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-primary-soft: var(--primary-soft);
+  --color-focus: var(--focus);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-line: var(--warning-line);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-chamber: var(--chamber);
+  --color-chamber-soft: var(--chamber-soft);
+  --color-chamber-fg: var(--chamber-fg);
+}
+
+/* Fonts, depth and motion. The font variables are set on <html> in `app/layout.tsx`. */
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-source-serif), ui-serif, Georgia, serif;
+}
+
+@theme {
+  /* Shadows are soft and low; on dark surfaces they add little, so the borders carry the edge there. */
+  --shadow-card: 0 1px 2px rgb(28 25 23 / 0.05), 0 1px 3px rgb(28 25 23 / 0.06);
+  --shadow-pop: 0 8px 24px rgb(28 25 23 / 0.12), 0 2px 6px rgb(28 25 23 / 0.08);
+
+  --animate-rise: rise 180ms ease-out;
+  --animate-fade: fade 150ms ease-out;
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+}
+
+/* No motion for people who ask for less: transitions and animations end at once (a skeleton stays still). */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

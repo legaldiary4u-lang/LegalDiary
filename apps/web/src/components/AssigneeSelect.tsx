@@ -1,5 +1,5 @@
 'use client';
-import { inputCls } from '@/components/Modal';
+import { inputCls } from '@/components/ui';
 import type { Member, Person } from '@/lib/api';
 
 /** Chooses the lawyer for a chamber hearing. `current` keeps showing someone who can no longer be chosen. */

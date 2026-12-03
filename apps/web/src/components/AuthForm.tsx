@@ -2,10 +2,10 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { LogoMark } from '@/components/Icon';
+import { errorCls, headingCls, inputCls, insetFocusCls, primaryBtn, tapCls } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { pendingInvite } from '@/lib/invite';
-
-const inputCls = 'mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-700 dark:bg-stone-900';
 
 const SCREENS = [
   { mode: 'login', href: '/login', label: 'Sign in' },
@@ -42,22 +42,22 @@ export function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-4">
-      <h1 className="mb-1 text-2xl font-semibold">Legal Diary</h1>
-      <p className="mb-4 text-sm text-stone-500">{isSignup ? 'Create your account' : 'Sign in to your diary'}</p>
-      <nav aria-label="Account" className="mb-6 grid grid-cols-2 gap-1 rounded-lg bg-stone-200 p-1 dark:bg-stone-800">
+      <div className="mb-1 flex items-center gap-3"><LogoMark className="size-10" /><h1 className={`text-2xl ${headingCls}`}>Legal Diary</h1></div>
+      <p className="mb-4 text-sm text-fg-muted">{isSignup ? 'Create your account' : 'Sign in to your diary'}</p>
+      <nav aria-label="Account" className="mb-6 grid grid-cols-2 gap-1 rounded-lg bg-secondary-hover p-1">
         {SCREENS.map((s) => (
           <Link key={s.mode} href={s.href} aria-current={s.mode === mode ? 'page' : undefined}
-            className={`rounded-md py-1.5 text-center text-sm ${s.mode === mode ? 'bg-white font-medium text-indigo-700 shadow-sm dark:bg-stone-950 dark:text-indigo-300' : 'text-stone-600 hover:text-stone-900 dark:text-stone-300 dark:hover:text-white'}`}>{s.label}</Link>
+            className={`rounded-md py-1.5 text-center text-sm text-fg-soft transition-colors hover:bg-surface/60 hover:text-fg aria-[current=page]:bg-surface aria-[current=page]:font-medium aria-[current=page]:text-primary-fg aria-[current=page]:shadow-sm ${insetFocusCls} ${tapCls}`}>{s.label}</Link>
         ))}
       </nav>
       <form onSubmit={submit} className="space-y-3">
-        {isSignup && <label className="block text-sm">Name<input required maxLength={100} autoComplete="name" className={inputCls} value={name} onChange={(e) => setName(e.target.value)} /></label>}
-        <label className="block text-sm">Email<input type="email" required maxLength={254} autoComplete="email" className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-        <label className="block text-sm">Password<input type="password" required minLength={isSignup ? 10 : undefined} maxLength={128} autoComplete={isSignup ? 'new-password' : 'current-password'} className={inputCls} value={password} onChange={(e) => setPassword(e.target.value)} />
-          {isSignup && <span className="text-xs text-stone-500">At least 10 characters</span>}</label>
-        {isSignup && <label className="block text-sm">Confirm password<input type="password" required maxLength={128} autoComplete="new-password" className={inputCls} value={confirm} onChange={(e) => setConfirm(e.target.value)} /></label>}
-        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-        <button disabled={busy} className="w-full rounded-md bg-indigo-600 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60">{busy ? 'Please wait…' : isSignup ? 'Sign up' : 'Sign in'}</button>
+        {isSignup && <label className="block text-sm">Name<input required maxLength={100} autoComplete="name" className={`mt-1 ${inputCls}`} value={name} onChange={(e) => setName(e.target.value)} /></label>}
+        <label className="block text-sm">Email<input type="email" required maxLength={254} autoComplete="email" className={`mt-1 ${inputCls}`} value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+        <label className="block text-sm">Password<input type="password" required minLength={isSignup ? 10 : undefined} maxLength={128} autoComplete={isSignup ? 'new-password' : 'current-password'} className={`mt-1 ${inputCls}`} value={password} onChange={(e) => setPassword(e.target.value)} />
+          {isSignup && <span className="text-xs text-fg-muted">At least 10 characters</span>}</label>
+        {isSignup && <label className="block text-sm">Confirm password<input type="password" required maxLength={128} autoComplete="new-password" className={`mt-1 ${inputCls}`} value={confirm} onChange={(e) => setConfirm(e.target.value)} /></label>}
+        {error && <p role="alert" className={errorCls}>{error}</p>}
+        <button disabled={busy} className={`w-full ${primaryBtn}`}>{busy ? 'Please wait…' : isSignup ? 'Sign up' : 'Sign in'}</button>
       </form>
     </main>
   );
