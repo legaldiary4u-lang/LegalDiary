@@ -1,14 +1,17 @@
 'use client';
 import { useState } from 'react';
+import { ActionButton } from '@/components/ActionButton';
 import { CreateChamber } from '@/components/CreateChamber';
 import { Invites } from '@/components/Invites';
 import { Members } from '@/components/Members';
+import { RenameChamber } from '@/components/RenameChamber';
 import { headingCls, secondaryBtn } from '@/components/ui';
 import { useWorkspace } from '@/lib/workspace';
 
 export function ChamberView() {
   const { current, can } = useWorkspace();
   const [adding, setAdding] = useState(false);
+  const [renaming, setRenaming] = useState(false);
 
   if (!current.chamberId) {
     return (
@@ -21,7 +24,11 @@ export function ChamberView() {
   }
   return (
     <div className="space-y-8">
-      <h1 className={`text-xl ${headingCls}`}>{current.label}</h1>
+      <div className="flex items-center gap-2">
+        <h1 className={`min-w-0 break-words text-xl ${headingCls}`}>{current.label}</h1>
+        {can('chamber:update') && <ActionButton icon="pencil" label="Rename" onClick={() => setRenaming(true)} />}
+      </div>
+      {renaming && <RenameChamber onClose={() => setRenaming(false)} />}
       <Members />
       {can('member:manage') && <Invites />}
       {adding ? <CreateChamber /> : <button onClick={() => setAdding(true)} className={secondaryBtn}>Create another chamber</button>}

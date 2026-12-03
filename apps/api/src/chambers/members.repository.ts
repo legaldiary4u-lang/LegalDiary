@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource, type EntityManager } from 'typeorm';
 import type { WorkspaceContext } from '../auth/decorators.js';
-import { Chamber, ChamberMember } from '../database/entities.js';
+import { Chamber, ChamberMember, User } from '../database/entities.js';
 import type { ChamberRole } from '../database/enums.js';
 
 /** Every method is limited to the chamber of a verified workspace. */
@@ -14,6 +14,7 @@ type Lock = 'pessimistic_read' | 'pessimistic_write';
 
 /**
  * Lock order for anything touching membership: chamber, then members, then cases, then hearings.
+ * The user row, locked only to keep one person's chamber names unique, comes after an existing chamber.
  */
 @Injectable()
 export class MembersRepository {
@@ -32,6 +33,23 @@ export class MembersRepository {
   /** Serialises membership changes in one chamber. Take it first. */
   lockChamber(ws: WorkspaceContext, tx: EntityManager) {
     return tx.findOneOrFail(Chamber, { where: { id: chamberOf(ws) }, lock: { mode: 'pessimistic_write' } });
+  }
+
+  /** Serialises the naming of chambers by one user. Nothing may be read without a lock before it in the transaction. */
+  lockUser(userId: string, tx: EntityManager) {
+    return tx.findOneOrFail(User, { where: { id: userId }, select: { id: true }, lock: { mode: 'pessimistic_write' } });
+  }
+
+  /** The chambers a user belongs to, with their names. Not limited to one workspace: it is the user's own list. */
+  async chambersOf(userId: string, tx: EntityManager) {
+    const memberships = await tx.find(ChamberMember, {
+      where: { userId }, relations: { chamber: true }, select: { chamberId: true, userId: true, chamber: { id: true, name: true } },
+    });
+    return memberships.map((m) => m.chamber);
+  }
+
+  async setName(ws: WorkspaceContext, name: string, tx: EntityManager) {
+    await tx.update(Chamber, { id: chamberOf(ws) }, { name, updatedAt: new Date() });
   }
 
   /** The lock keeps the membership unchanged until the transaction ends. */

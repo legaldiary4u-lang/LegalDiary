@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { ActionButton } from '@/components/ActionButton';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { CopyHearing, useCopyTargets } from '@/components/CopyHearing';
 import { ConflictNotes, useDayConflicts } from '@/components/Conflicts';
 import { EmptyState } from '@/components/EmptyState';
@@ -8,8 +9,9 @@ import { CaseNo, Meta, PersonChip, TimeBlock } from '@/components/Details';
 import { nextHearing, nowHHMM } from '@/components/DaySummary';
 import { EditHearing } from '@/components/EditHearing';
 import { HistoryDialog } from '@/components/HistoryDialog';
+import { Select } from '@/components/Select';
 import { SkeletonRows } from '@/components/Skeleton';
-import { arrowBtn, chipSelectCls, controlCls, errorCls, headingCls, linkBtn, surfaceCls, pillCls, toneCls } from '@/components/ui';
+import { arrowBtn, controlCls, errorCls, headingCls, linkBtn, surfaceCls, pillCls, toneCls } from '@/components/ui';
 import type { Hearing } from '@/lib/api';
 import { addDays, fmtDay, fmtLong, fmtStamp, today } from '@/lib/dates';
 import { useDiary } from '@/lib/diary';
@@ -27,6 +29,7 @@ export function CauseList() {
   const [editing, setEditing] = useState<Hearing | null>(null);
   const [copying, setCopying] = useState<Hearing | null>(null);
   const [history, setHistory] = useState<Hearing | null>(null);
+  const [deleting, setDeleting] = useState<Hearing | null>(null);
   const api = useApi();
   const { current, can } = useWorkspace();
   const canCopy = useCopyTargets().length > 0 && can('hearing:duplicate');
@@ -48,8 +51,8 @@ export function CauseList() {
     try { await api(`/hearings/${h.id}`, { method: 'PATCH', body: { status } }); bump(); } catch (e) { setError((e as Error).message); }
   }
   async function remove(h: Hearing) {
-    if (!confirm(`Delete this hearing for “${h.case.title}”?`)) return;
-    try { await api(`/hearings/${h.id}`, { method: 'DELETE' }); bump(); } catch (e) { setError((e as Error).message); }
+    await api(`/hearings/${h.id}`, { method: 'DELETE' });
+    setDeleting(null); bump();
   }
 
   return (
@@ -96,15 +99,15 @@ export function CauseList() {
                       )}
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <select value={h.status} disabled={!can('hearing:update')} onChange={(e) => setStatus(h, e.target.value as Hearing['status'])} aria-label="Status" className={`rounded-full px-3 py-1 ${chipSelectCls} ${STATUS_TONE[h.status]}`}>
+                      <Select value={h.status} disabled={!can('hearing:update')} onChange={(e) => setStatus(h, e.target.value as Hearing['status'])} aria-label="Status" tone={STATUS_TONE[h.status]}>
                         {STATUS.map((s) => <option key={s} value={s}>{s[0] + s.slice(1).toLowerCase()}</option>)}
-                      </select>
+                      </Select>
                       {/* Kept together, so on a phone they move under the status as one row. */}
                       <div className="flex flex-wrap items-center gap-1">
                         {can('hearing:update') && <ActionButton icon="pencil" label="Edit" onClick={() => setEditing(h)} />}
                         {canCopy && <ActionButton icon="copy" label="Copy" onClick={() => setCopying(h)} />}
                         {can('audit:read') && <ActionButton icon="history" label="History" onClick={() => setHistory(h)} />}
-                        {can('hearing:delete') && <ActionButton icon="trash" label="Delete" tone="danger" onClick={() => remove(h)} />}
+                        {can('hearing:delete') && <ActionButton icon="trash" label="Delete" tone="danger" onClick={() => setDeleting(h)} />}
                       </div>
                     </div>
                   </div>
@@ -114,6 +117,11 @@ export function CauseList() {
             );
           })}
         </ul>
+      )}
+      {deleting && (
+        <ConfirmDialog title="Delete this hearing?" confirmLabel="Delete hearing" onClose={() => setDeleting(null)} onConfirm={() => remove(deleting)}>
+          The hearing for “{deleting.case.title}” on {fmtDay(deleting.date)} at {deleting.court} will be deleted. The case stays. This cannot be undone.
+        </ConfirmDialog>
       )}
       {editing && <EditHearing key={editing.id} hearing={editing} onClose={() => setEditing(null)} />}
       {copying && <CopyHearing key={copying.id} hearing={copying} onClose={() => setCopying(null)} />}

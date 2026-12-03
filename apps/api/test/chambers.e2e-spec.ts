@@ -6,6 +6,7 @@ import type { DataSource } from 'typeorm';
 import { AuditService } from '../src/audit/audit.service.js';
 import { IS_PUBLIC, NO_WORKSPACE, PERMISSION_KEY } from '../src/auth/decorators.js';
 import { CasesRepository } from '../src/cases/cases.repository.js';
+import { ChambersService } from '../src/chambers/chambers.service.js';
 import { AuditLog, Case, Chamber, ChamberInvite, ChamberMember, Hearing } from '../src/database/entities.js';
 import type { ChamberRole } from '../src/database/enums.js';
 import { chamber, FUTURE, harness, PAST } from './helpers.js';
@@ -128,6 +129,82 @@ describe('chambers, invites, members, history and copy (e2e)', () => {
       await api().post('/chambers').set(auth('outsider')).send({ name: 'Never' }).expect(500);
       spy.mockRestore();
       expect(await db.getRepository(Chamber).count()).toBe(before);
+    });
+  });
+
+  describe('chamber names', () => {
+    const create = (u: string, name: string) => api().post('/chambers').set(auth(u)).send({ name });
+    const rename = (u: string, id: string, name: string) => api().patch('/chambers/current').set(as(u, chamber(id))).send({ name });
+    /** Through the service, so the limit on creating chambers does not apply. */
+    const made = async (u: string, name: string) => (await app.get(ChambersService).create(ids[u], name)).id;
+    const nameOf = async (id: string) => (await db.getRepository(Chamber).findOneByOrFail({ id })).name;
+
+    it('refuses a second chamber of the same name for one user, ignoring case and spacing', async () => {
+      await create('partner', 'Iyer  Chambers').expect(201);
+      const refused = await create('partner', '  iyer chambers ').expect(409);
+      expect(refused.body.message).toBe('You already have a chamber with this name');
+      await create('partner', 'IyerChambers').expect(201);
+      // Another user's list is their own.
+      await create('outsider', 'Iyer Chambers').expect(201);
+    });
+
+    it('counts a chamber the user joined, not only ones they created', async () => {
+      const id = await seed([['partner', 'PARTNER'], ['assoc', 'ASSOCIATE']]);
+      await rename('partner', id, 'Shared Name').expect(204);
+      await create('assoc', 'shared name').expect(409);
+    });
+
+    it('lets a Partner rename, audited, and refuses a taken or invalid name', async () => {
+      const taken = await made('partner', 'Taken');
+      const id = await made('partner', 'Before');
+      await rename('partner', id, 'taken').expect(409);
+      await rename('partner', id, '   ').expect(400);
+      await rename('partner', id, 'x'.repeat(121)).expect(400);
+      await rename('partner', id, '  After  ').expect(204);
+      expect(await nameOf(id)).toBe('After');
+      // Its own name in other capitals is not a clash, and an unchanged name records nothing.
+      await rename('partner', id, 'AFTER').expect(204);
+      await rename('partner', id, 'AFTER').expect(204);
+      const updates = (await logsFor(id)).filter((l) => l.entity === 'Chamber' && l.action === 'UPDATE');
+      expect(updates.map((l) => [l.before, l.after])).toEqual([[{ name: 'Before' }, { name: 'After' }], [{ name: 'After' }, { name: 'AFTER' }]]);
+      expect(await nameOf(taken)).toBe('Taken');
+    });
+
+    it('is for Partners of that chamber only', async () => {
+      const id = await standard();
+      const before = await nameOf(id);
+      for (const u of ['assoc', 'clerk', 'outsider']) await rename(u, id, 'Mine now').expect(403);
+      await api().patch('/chambers/current').set(as('partner', 'personal')).send({ name: 'Mine now' }).expect(403);
+      expect(await nameOf(id)).toBe(before);
+    });
+
+    it('keeps the old name when the audit write fails', async () => {
+      const id = await made('partner', 'Unchanged');
+      const spy = breakAudit(1);
+      await rename('partner', id, 'Changed').expect(500);
+      spy.mockRestore();
+      expect(await nameOf(id)).toBe('Unchanged');
+    });
+
+    it('lets only one of two simultaneous requests take a name', async () => {
+      const a = await made('partner', 'Race A');
+      const b = await made('partner', 'Race B');
+      for (let round = 0; round < 4; round++) {
+        const twins = await Promise.allSettled([made('partner', `Twin ${round}`), made('partner', `Twin ${round}`)]);
+        expect(twins.map((r) => r.status).sort(byText)).toEqual(['fulfilled', 'rejected']);
+        const renamed = await Promise.all([rename('partner', a, `Pick ${round}`), rename('partner', b, `Pick ${round}`)]);
+        expect(renamed.map((r) => r.status).sort((x, y) => x - y)).toEqual([204, 409]);
+      }
+    });
+
+    it('does not deadlock a rename against an invite being accepted', async () => {
+      const id = await seed([['partner', 'PARTNER']]);
+      for (let round = 0; round < 4; round++) {
+        await db.getRepository(ChamberMember).delete({ chamberId: id, userId: ids.temp });
+        const { token } = (await api().post('/invites').set(as('partner', chamber(id))).send({ email: email('temp'), role: 'ASSOCIATE' }).expect(201)).body;
+        const results = await Promise.all([rename('partner', id, `Busy ${round}`), api().post('/invites/accept').set(auth('temp')).send({ token })]);
+        expect(results.map((r) => r.status)).toEqual([204, 200]);
+      }
     });
   });
 

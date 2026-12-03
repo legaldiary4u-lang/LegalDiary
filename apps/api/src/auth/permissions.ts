@@ -9,7 +9,7 @@ export const PERMISSIONS = [
   'hearing:duplicate',
   // Add cases and hearings in bulk from a file. A wrong import can only be undone by deleting.
   'import:run',
-  'audit:read', 'member:read', 'member:manage', 'chamber:delete',
+  'audit:read', 'member:read', 'member:manage', 'chamber:update', 'chamber:delete',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -34,7 +34,7 @@ const ASSIGNABLE_ROLES: readonly ChamberRole[] = ['PARTNER', 'ASSOCIATE'];
 export const canBeAssigned = (role: ChamberRole) => ASSIGNABLE_ROLES.includes(role);
 
 // Owner of a personal workspace has every permission except chamber-only ones.
-const CHAMBER_ONLY: readonly Permission[] = ['member:read', 'member:manage', 'chamber:delete'];
+const CHAMBER_ONLY: readonly Permission[] = ['member:read', 'member:manage', 'chamber:update', 'chamber:delete'];
 export const PERSONAL_PERMISSIONS: readonly Permission[] = PERMISSIONS.filter((p) => !CHAMBER_ONLY.includes(p));
 
 /** A null role means the owner of a personal workspace. */

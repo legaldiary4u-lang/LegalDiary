@@ -19,6 +19,7 @@ const EXPECTED: Record<Permission, [boolean, boolean, boolean, boolean]> = {
   'audit:read':        [true, false, false, true],
   'member:read':       [true, true,  true,  false],
   'member:manage':     [true, false, false, false],
+  'chamber:update':    [true, false, false, false],
   'chamber:delete':    [true, false, false, false],
 };
 const ROLES: (ChamberRole | null)[] = ['PARTNER', 'ASSOCIATE', 'CLERK', null];

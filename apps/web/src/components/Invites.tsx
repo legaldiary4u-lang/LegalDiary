@@ -1,8 +1,10 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { RolePill } from '@/components/Details';
 import { ROLES } from '@/components/Members';
 import { ActionButton } from '@/components/ActionButton';
+import { Select } from '@/components/Select';
 import { errorCls, inputCls, listCls, pillCls, primaryBtn, secondaryBtn, toneCls } from '@/components/ui';
 import { ROLE_LABEL, type ChamberRole, type Invite } from '@/lib/api';
 import { fmtStamp } from '@/lib/dates';
@@ -19,6 +21,7 @@ export function Invites() {
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [revoking, setRevoking] = useState<Invite | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -38,12 +41,9 @@ export function Invites() {
   }
 
   async function revoke(i: Invite) {
-    setError('');
-    try {
-      await api(`/invites/${i.id}`, { method: 'DELETE' });
-      if (link?.id === i.id) setLink(null);
-      bump();
-    } catch (err) { setError((err as Error).message); }
+    await api(`/invites/${i.id}`, { method: 'DELETE' });
+    if (link?.id === i.id) setLink(null);
+    setRevoking(null); bump();
   }
 
   return (
@@ -54,9 +54,9 @@ export function Invites() {
           <input type="email" required maxLength={191} value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Email to invite" placeholder="colleague@example.com" className={inputCls} />
         </div>
         <div className="w-36">
-          <select aria-label="Invite as" value={role} onChange={(e) => setRole(e.target.value as ChamberRole)} className={inputCls}>
+          <Select aria-label="Invite as" value={role} onChange={(e) => setRole(e.target.value as ChamberRole)}>
             {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
-          </select>
+          </Select>
         </div>
         <button disabled={busy} className={primaryBtn}>{busy ? 'Creating…' : 'Create invite link'}</button>
       </form>
@@ -82,10 +82,16 @@ export function Invites() {
                   {i.invitedBy && <span className="text-xs">invited by {i.invitedBy.name}</span>}
                 </p>
               </div>
-              <ActionButton icon="xCircle" label={i.expired ? 'Clear' : 'Revoke'} tone="danger" onClick={() => revoke(i)} />
+              <ActionButton icon="xCircle" label={i.expired ? 'Clear' : 'Revoke'} tone="danger" onClick={() => setRevoking(i)} />
             </li>
           ))}
         </ul>
+      )}
+      {revoking && (
+        <ConfirmDialog title={revoking.expired ? 'Clear this invite?' : 'Revoke this invite?'} confirmLabel={revoking.expired ? 'Clear invite' : 'Revoke invite'}
+          onClose={() => setRevoking(null)} onConfirm={() => revoke(revoking)}>
+          {revoking.expired ? `The expired invite for ${revoking.email} will be removed from this list.` : `The link sent to ${revoking.email} will stop working.`}
+        </ConfirmDialog>
       )}
     </section>
   );

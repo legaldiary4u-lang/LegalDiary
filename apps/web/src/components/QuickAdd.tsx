@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AssigneeSelect } from '@/components/AssigneeSelect';
 import { DraftConflicts } from '@/components/Conflicts';
+import { Select } from '@/components/Select';
 import { errorCls, inputCls, insetFocusCls, overlayCls, panelCls, primaryBtn, quietBtn } from '@/components/ui';
 import type { Case, Hearing } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -14,7 +15,9 @@ export function QuickAdd() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
-      if (e.key === 'n' && !e.metaKey && !e.ctrlKey && !quickAddOpen && !['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName)) {
+      // Never on top of a dialog that is already open, such as one asking to confirm a deletion.
+      if (e.key === 'n' && !e.metaKey && !e.ctrlKey && !quickAddOpen && !['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName)
+        && !document.querySelector('[role="dialog"]')) {
         e.preventDefault(); setQuickAddOpen(true);
       }
     };
@@ -124,9 +127,9 @@ function QuickAddForm() {
           <label className="col-span-2 text-sm sm:col-span-1">Date<input type="date" required className={inputCls} value={hearingDate} onChange={(e) => setHearingDate(e.target.value)} /></label>
           <label className="col-span-2 text-sm sm:col-span-1">Court<input required className={inputCls} value={court} onChange={(e) => setCourt(e.target.value)} placeholder="e.g. Delhi High Court" /></label>
           <label className="text-sm">Session
-            <select className={inputCls} value={session} onChange={(e) => setSession(e.target.value as Hearing['session'])}>
+            <Select value={session} onChange={(e) => setSession(e.target.value as Hearing['session'])}>
               <option value="UNSPECIFIED">Any</option><option value="MORNING">Morning</option><option value="AFTERNOON">Afternoon</option>
-            </select></label>
+            </Select></label>
           <label className="text-sm">Time (optional)<input type="time" className={inputCls} value={time} onChange={(e) => setTime(e.target.value)} /></label>
           <label className="text-sm">Courtroom<input className={inputCls} value={courtroom} onChange={(e) => setCourtroom(e.target.value)} /></label>
           <label className="text-sm">Judge<input className={inputCls} value={judge} onChange={(e) => setJudge(e.target.value)} /></label>

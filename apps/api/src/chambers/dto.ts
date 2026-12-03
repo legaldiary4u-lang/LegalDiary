@@ -7,6 +7,7 @@ const trim = () => Transform(({ value }: { value: unknown }) => (typeof value ==
 export class CreateChamberDto {
   @trim() @IsString() @MinLength(1) @MaxLength(120) name!: string;
 }
+export class RenameChamberDto extends CreateChamberDto {}
 export class CreateInviteDto {
   @trim() @IsEmail() @MaxLength(191) email!: string;
   @IsEnum(ChamberRole) role!: ChamberRole;

@@ -1,8 +1,9 @@
 'use client';
-import { inputCls, surfaceCls } from '@/components/ui';
+import { Select } from '@/components/Select';
+import { surfaceCls } from '@/components/ui';
 import type { ImportField, ImportInspection, ImportMapping as Mapping } from '@/lib/api';
 
-const FIELDS: { field: ImportField; label: string; required?: boolean; chamberOnly?: boolean }[] = [
+export const FIELDS: { field: ImportField; label: string; required?: boolean; chamberOnly?: boolean }[] = [
   { field: 'title', label: 'Case title', required: true },
   { field: 'date', label: 'Date', required: true },
   { field: 'court', label: 'Court', required: true },
@@ -35,10 +36,10 @@ export function ImportMapping({ file, mapping, chamber, onChange }: {
       <div className="grid max-w-3xl gap-3 sm:grid-cols-2">
         {FIELDS.filter((f) => chamber || !f.chamberOnly).map(({ field, label, required }) => (
           <label key={field} className="text-sm">{label}{required && ' (required)'}
-            <select className={inputCls} value={mapping[field] ?? ''} onChange={(e) => choose(field, e.target.value)}>
+            <Select value={mapping[field] ?? ''} onChange={(e) => choose(field, e.target.value)}>
               <option value="">Not in the file</option>
               {file.headers.map((_, i) => <option key={i} value={i}>{name(i)}</option>)}
-            </select>
+            </Select>
           </label>
         ))}
       </div>

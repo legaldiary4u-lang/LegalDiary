@@ -28,6 +28,8 @@ export const primaryBtn = `bg-primary px-4 py-2 font-medium text-on-primary shad
 /** Outlined with an inner ring, so it is no taller than a button without an outline. */
 export const secondaryBtn = `bg-surface px-4 py-2 font-medium text-fg inset-ring inset-ring-line-control hover:bg-secondary active:bg-secondary-hover ${buttonCls}`;
 export const quietBtn = `px-4 py-2 text-fg-soft hover:bg-secondary hover:text-fg active:bg-secondary-hover ${buttonCls}`;
+/** Confirms a deletion. */
+export const dangerBtn = `bg-danger px-4 py-2 font-medium text-surface shadow-sm hover:bg-danger/90 active:shadow-inner ${buttonCls}`;
 /** The previous and next arrows beside a date or month. */
 export const arrowBtn = `border border-line-control bg-surface px-3 py-1.5 text-fg-soft hover:bg-secondary hover:text-fg active:bg-secondary-hover pointer-coarse:min-w-11 ${buttonCls}`;
 /** Text that acts as a link. */

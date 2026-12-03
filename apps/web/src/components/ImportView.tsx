@@ -4,7 +4,9 @@ import { useState } from 'react';
 import { AssigneeSelect } from '@/components/AssigneeSelect';
 import { ImportMapping } from '@/components/ImportMapping';
 import { ImportReport } from '@/components/ImportReport';
-import { errorCls, headingCls, inputCls, primaryBtn, quietBtn } from '@/components/ui';
+import { ImportTemplate } from '@/components/ImportTemplate';
+import { Select } from '@/components/Select';
+import { errorCls, headingCls, primaryBtn, quietBtn } from '@/components/ui';
 import type { ImportInspection, ImportMapping as Mapping, ImportReport as Report } from '@/lib/api';
 import { useDiary } from '@/lib/diary';
 import { useMembers } from '@/lib/members';
@@ -74,6 +76,8 @@ export function ImportView() {
         <p className="text-sm text-fg-muted">Into <span className="font-medium">{current.label}</span>. One hearing per row, from a .csv or .xlsx file (first sheet), up to 1,000 rows and 2 MB.</p>
       </div>
 
+      {!file && <ImportTemplate chamber={Boolean(current.chamberId)} />}
+
       <label
         onDragOver={(e) => { e.preventDefault(); setOver(true); }}
         onDragLeave={() => setOver(false)}
@@ -96,9 +100,9 @@ export function ImportView() {
           <ImportMapping file={file.inspection} mapping={mapping} chamber={Boolean(current.chamberId)} onChange={change(setMapping)} />
           <div className="grid max-w-3xl gap-3 sm:grid-cols-2">
             <label className="text-sm">Dates are written as
-              <select className={inputCls} value={dateFormat} onChange={(e) => change(setDateFormat)(e.target.value as typeof dateFormat)}>
+              <Select value={dateFormat} onChange={(e) => change(setDateFormat)(e.target.value as typeof dateFormat)}>
                 {DATE_FORMATS.map((f) => <option key={f}>{f}</option>)}
-              </select>
+              </Select>
             </label>
             {current.chamberId && <AssigneeSelect label="Lawyer for rows that name none" members={members} value={lawyer} onChange={change(setLawyer)} />}
           </div>
