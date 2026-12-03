@@ -57,6 +57,7 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done. Every task has an 
 - [x] **F.13** Warning dialog before anything is deleted *(plan in `claude-docs/2026-12-03-004-chamber-names-delete-dropdowns-import-sample.md`; added 2026-12-03 at the owner's request; approved 2026-12-03; verified by the owner, 2026-12-03)*
 - [x] **F.14** Better dropdowns *(plan in `claude-docs/2026-12-03-004-chamber-names-delete-dropdowns-import-sample.md`; added 2026-12-03 at the owner's request; approved 2026-12-03; verified by the owner, 2026-12-03)*
 - [x] **F.15** Sample template on the import screen *(plan in `claude-docs/2026-12-03-004-chamber-names-delete-dropdowns-import-sample.md`; added 2026-12-03 at the owner's request; approved 2026-12-03; verified by the owner, 2026-12-03)*
+- [~] **F.16** Free deployment for a demo with made-up data: web on Vercel, API on Render, database on TiDB Cloud Starter; includes F.5 (plan in `claude-docs/2026-12-03-005-free-deployment.md`; added and approved 2026-12-03 at the owner's request)
 
 ## Phase 3 — Conflict detection & bulk import
 - [x] **3.1** Conflict check across personal + chamber for same lawyer/time/different court (US7) *(built with warnings on the cause list and hearing forms; verified by the owner, 2026-12-01)*

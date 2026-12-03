@@ -1,5 +1,6 @@
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
-const AUTH_TIMEOUT_MS = 15_000;
+// Long enough for a sleeping free-tier API to wake, which takes about a minute.
+const AUTH_TIMEOUT_MS = 90_000;
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }

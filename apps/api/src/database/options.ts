@@ -7,12 +7,20 @@ import { Chambers1795900000003 } from './migrations/1795900000003-chambers.js';
 import { ImportKey1795900000004 } from './migrations/1795900000004-import-key.js';
 import { SnakeNamingStrategy } from './naming-strategy.js';
 
-/** TypeORM offers no per-connection hook, so wrap the driver to pin every session to UTC. */
+/**
+ * Pins every session to UTC. TiDB also runs the part inside the T! comment (MySQL ignores it):
+ * - it rejects shared row locks unless they may be upgraded to exclusive ones;
+ * - its REPEATABLE READ fixes the view when the transaction starts, so a read made after waiting for a lock
+ *   would miss what the other transaction saved. READ COMMITTED sees it.
+ */
+const SESSION_SETUP = "SET time_zone = '+00:00' /*T! , tidb_enable_shared_lock_promotion = ON, transaction_isolation = 'READ-COMMITTED' */";
+
+/** TypeORM offers no per-connection hook, so wrap the driver to set up each session. */
 const utcDriver = {
   ...mysql,
   createPool(options: mysql.PoolOptions) {
     const pool = mysql.createPool(options);
-    pool.on('connection', (connection) => connection.query("SET time_zone = '+00:00'"));
+    pool.on('connection', (connection) => connection.query(SESSION_SETUP));
     return pool;
   },
 };
@@ -35,5 +43,8 @@ export const baseDatabaseOptions: Partial<MysqlDataSourceOptions> & { type: 'mys
   extra: {
     enableKeepAlive: true,
     keepAliveInitialDelay: 10000,
+    // Hosted databases and the networks in front of them drop connections that sit idle, so close them first.
+    maxIdle: 5,
+    idleTimeout: 60_000,
   },
 };

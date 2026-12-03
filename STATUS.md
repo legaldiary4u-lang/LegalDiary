@@ -2,16 +2,16 @@
 
 **As of 3 Dec 2026** · Source: [TASKS.md](TASKS.md)
 
-## Overall: 37 of 58 tasks done (64%)
+## Overall: 37 of 59 tasks done (63%)
 
-`██████░░░░` ✅ **37 done** · 🔄 **0 in progress** · ⬜ **21 pending**
+`██████░░░░` ✅ **37 done** · 🔄 **1 in progress** · ⬜ **21 pending**
 
 | Phase | Done | Pending | Progress | Status |
 |---|:-:|:-:|---|---|
 | 0. Foundations | 8 | 0 | `██████████` 100% | ✅ Complete |
 | 1. Personal diary | 8 | 1 | `█████████░` 89% | 🟡 Waiting on 1.9 (deferred) |
 | 2. Chambers & roles | 7 | 0 | `██████████` 100% | ✅ Complete |
-| F. Delivery setup follow-ups | 11 | 4 | `███████░░░` 73% | 🟡 Waiting on F.2–F.5 (deferred) |
+| F. Delivery setup follow-ups | 11 | 5 | `███████░░░` 69% | 🔄 In progress (F.16); F.2–F.4 deferred |
 | 3. Conflicts & import | 3 | 0 | `██████████` 100% | ✅ Complete |
 | 4. AI summarizer | 0 | 7 | `░░░░░░░░░░` 0% | ⬜ Not started |
 | 5. Monetization | 0 | 5 | `░░░░░░░░░░` 0% | ⬜ Not started |
@@ -19,9 +19,9 @@
 
 ## What's next
 
-1. **Confirm the open decisions Phase 4 relies on** (AI approach and free AI limit, listed at the bottom).
-2. **4.1: PDF upload and storage**, the first task of Phase 4. Nothing in the repo sets up S3-compatible storage yet; **4.2** then needs Redis and an Anthropic API key.
-3. **Before any deployment: F.5** (limited database user). It is deferred, like **F.2–F.4** and **1.9**.
+1. **F.16: free demo deployment** (in progress). The API settings come first, then the TiDB database with **F.5**, the web changes and the deployment.
+2. **Confirm the open decisions Phase 4 relies on** (AI approach and free AI limit, listed at the bottom).
+3. **4.1: PDF upload and storage**, the first task of Phase 4. Nothing in the repo sets up S3-compatible storage yet; **4.2** then needs Redis and an Anthropic API key.
 
 ## Tasks by phase
 
@@ -55,7 +55,7 @@
 - ✅ **2.6** Member removal
 - ✅ **2.7** Exit check: role tests pass, audit log tamper-proof (permission scripts since removed)
 
-### Follow-ups — Delivery setup (11/15)
+### Follow-ups — Delivery setup (11/16)
 - ✅ **F.1** Commit and push to GitHub
 - ⬜ **F.2** Protect the main branch (deferred)
 - ⬜ **F.3** Pre-commit hook for lint and type checks (deferred)
@@ -71,6 +71,7 @@
 - ✅ **F.13** Warning before deleting
 - ✅ **F.14** Better dropdowns
 - ✅ **F.15** Sample import template
+- 🔄 **F.16** Free demo deployment: Vercel, Render, TiDB (includes F.5)
 
 ### Phase 3 — Conflicts & import (3/3)
 - ✅ **3.1** Hearing conflict detection
@@ -101,7 +102,7 @@
 
 ## Open decisions (1/7 confirmed)
 
-Not included in the 58 tasks. These were due before Phase 1; a default is chosen for most.
+Not included in the 59 tasks. These were due before Phase 1; a default is chosen for most.
 
 | Decision | Current default | Status |
 |---|---|---|

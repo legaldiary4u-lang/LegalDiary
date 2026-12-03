@@ -29,7 +29,7 @@ export class RefreshCookie {
     return {
       httpOnly: true,
       sameSite: 'strict',
-      path: '/auth',
+      path: this.config.getOrThrow<string>('AUTH_COOKIE_PATH'),
       // Local development runs on plain http.
       secure: this.config.getOrThrow<string>('NODE_ENV') === 'production',
     };

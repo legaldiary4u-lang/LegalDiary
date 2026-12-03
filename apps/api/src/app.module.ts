@@ -33,11 +33,10 @@ import { baseDatabaseOptions } from './database/options.js';
     ]),
     TypeOrmModule.forRootAsync({
       useFactory: async () => {
-        const { host, port } = await getDbConnectionOptions();
+        const connection = await getDbConnectionOptions();
         return {
           ...baseDatabaseOptions, // type, timezone, synchronize, keep-alive and safety settings
-          host,
-          port,
+          ...connection,
           username: process.env.DB_USERNAME,
           password: process.env.DB_PASSWORD,
           database: process.env.DB_NAME,

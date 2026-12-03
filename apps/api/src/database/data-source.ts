@@ -5,12 +5,11 @@ import { getDbConnectionOptions } from './connection-options.js';
 import { ENTITIES } from './entities.js';
 import { baseDatabaseOptions } from './options.js';
 
-const { host, port } = await getDbConnectionOptions();
+const connection = await getDbConnectionOptions();
 
 export default new DataSource({
   ...baseDatabaseOptions,
-  host,
-  port,
+  ...connection,
   username: process.env.DB_USERNAME,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,

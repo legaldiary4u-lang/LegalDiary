@@ -1,4 +1,5 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+import { isTiDB } from '../tidb.js';
 
 const statements = [
   `CREATE TABLE \`User\` (
@@ -122,6 +123,12 @@ const statements = [
   FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'AuditLog is append-only'`,
 ];
 
+/** TiDB accepts CHECK constraints but silently ignores them unless this is on. */
+async function requireCheckConstraints(q: QueryRunner) {
+  const [{ enabled }]: { enabled: unknown }[] = await q.query('SELECT @@global.tidb_enable_check_constraint AS enabled');
+  if (Number(enabled) !== 1) throw new Error('Run SET GLOBAL tidb_enable_check_constraint = ON, then migrate again');
+}
+
 export class Init1795900000000 implements MigrationInterface {
   name = 'Init1795900000000';
 
@@ -132,7 +139,13 @@ export class Init1795900000000 implements MigrationInterface {
       "SELECT 1 FROM information_schema.triggers WHERE trigger_schema = DATABASE() AND trigger_name = 'audit_log_no_delete'",
     );
     if (done.length) return;
-    for (const statement of statements) await q.query(statement);
+    const tidb = await isTiDB(q);
+    if (tidb) await requireCheckConstraints(q);
+    for (const statement of statements) {
+      // TiDB has no triggers: there, only the app user's grants keep the audit log append-only.
+      if (tidb && statement.startsWith('CREATE TRIGGER')) continue;
+      await q.query(statement);
+    }
   }
 
   async down(q: QueryRunner): Promise<void> {

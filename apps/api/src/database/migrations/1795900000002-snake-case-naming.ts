@@ -1,4 +1,5 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
+import { isTiDB } from '../tidb.js';
 
 /** [old table, new table, [old column, new column][]] */
 const TABLES: [string, string, [string, string][]][] = [
@@ -45,11 +46,14 @@ const CHECKS: Record<string, [string, string, string]> = {
 };
 
 /**
- * One atomic statement for all tables. Each goes through a temporary name, because a change of
- * letter case only (User -> user) can fail on a case-insensitive server.
+ * Each table goes through a temporary name, because a change of letter case only (User -> user) can fail
+ * on a case-insensitive server. MySQL does it all in one atomic statement. TiDB reports success for that
+ * statement but corrupts its table list, so there every rename runs on its own.
  */
-const renameTables = (pairs: [string, string][]) =>
-  `RENAME TABLE ${pairs.map(([from, to]) => `\`${from}\` TO \`${to}_renaming\`, \`${to}_renaming\` TO \`${to}\``).join(', ')}`;
+async function renameTables(q: QueryRunner, pairs: [string, string][]) {
+  const moves = pairs.flatMap(([from, to]) => [`\`${from}\` TO \`${to}_renaming\``, `\`${to}_renaming\` TO \`${to}\``]);
+  for (const move of (await isTiDB(q)) ? moves : [moves.join(', ')]) await q.query(`RENAME TABLE ${move}`);
+}
 
 /**
  * The CHECK is dropped and recreated in separate statements: MySQL rejects doing it in the same
@@ -67,7 +71,7 @@ export class SnakeCaseNaming1795900000002 implements MigrationInterface {
   name = 'SnakeCaseNaming1795900000002';
 
   async up(q: QueryRunner): Promise<void> {
-    await q.query(renameTables(TABLES.map(([from, to]) => [from, to])));
+    await renameTables(q, TABLES.map(([from, to]) => [from, to]));
     for (const [, table, columns] of TABLES) {
       const check = CHECKS[table];
       await renameColumns(q, table, columns, check && [check[0], check[2]]);
@@ -86,6 +90,6 @@ export class SnakeCaseNaming1795900000002 implements MigrationInterface {
       const reversed = columns.map(([from, to]): [string, string] => [to, from]);
       await renameColumns(q, table, reversed, check && [check[0], check[1]]);
     }
-    await q.query(renameTables(TABLES.map(([from, to]) => [to, from])));
+    await renameTables(q, TABLES.map(([from, to]) => [to, from]));
   }
 }
