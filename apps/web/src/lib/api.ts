@@ -100,7 +100,7 @@ export type Permission =
   | 'case:create' | 'case:read' | 'case:update' | 'case:delete'
   | 'hearing:create' | 'hearing:read' | 'hearing:update' | 'hearing:delete'
   | 'hearing:assign' | 'hearing:reassign' | 'hearing:duplicate' | 'import:run'
-  | 'audit:read' | 'member:read' | 'member:manage' | 'chamber:delete';
+  | 'audit:read' | 'member:read' | 'member:manage' | 'chamber:update' | 'chamber:delete';
 
 export interface Person { id: string; name: string }
 export interface Membership { chamberId: string; chamberName: string; role: ChamberRole; permissions: Permission[] }

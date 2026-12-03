@@ -4,10 +4,11 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { EmptyState } from '@/components/EmptyState';
 import { Icon, LogoMark } from '@/components/Icon';
 import { useNavItems } from '@/components/AppNav';
+import { Select } from '@/components/Select';
 import { SkeletonRows } from '@/components/Skeleton';
 import { Sidebar } from '@/components/Sidebar';
 import { TabBar } from '@/components/TabBar';
-import { chipSelectCls, errorCls, focusCls, linkBtn, tapCls, toneCls } from '@/components/ui';
+import { errorCls, focusCls, linkBtn, tapCls, toneCls } from '@/components/ui';
 import { QuickAdd } from '@/components/QuickAdd';
 import { useAuth } from '@/lib/auth';
 import { DiaryProvider, useDiary } from '@/lib/diary';
@@ -45,10 +46,10 @@ function Shell({ children }: { children: ReactNode }) {
       {/* Below `lg` the sidebar gives way to a slim top bar and a tab bar. The chamber colour marks the top bar too. */}
       <header className={`sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-line bg-surface/90 px-4 py-2 shadow-sm backdrop-blur lg:hidden [@media(max-height:500px)]:static ${current.chamberId ? 'border-t-4 border-t-chamber' : ''}`}>
         <span className="flex items-center gap-2 whitespace-nowrap font-display text-lg font-semibold tracking-tight"><LogoMark className="size-7" />Legal Diary</span>
-        <select aria-label="Workspace" value={current.id} onChange={(e) => select(e.target.value)}
-          className={`min-w-0 max-w-52 truncate rounded px-2 py-1 text-sm ${chipSelectCls} ${current.chamberId ? toneCls.chamber : toneCls.neutral}`}>
+        <Select aria-label="Workspace" value={current.id} onChange={(e) => select(e.target.value)}
+          wrapperClassName="min-w-0 max-w-52" tone={current.chamberId ? toneCls.chamber : toneCls.neutral}>
           {all.map((w) => <option key={w.id} value={w.id}>{w.label}</option>)}
-        </select>
+        </Select>
       </header>
       {signOutError && <p role="alert" className={`mx-auto max-w-7xl px-4 pt-3 text-right ${errorCls}`}>{signOutError}</p>}
       {notice && (

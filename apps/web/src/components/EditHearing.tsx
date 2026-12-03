@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { AssigneeSelect } from '@/components/AssigneeSelect';
 import { DraftConflicts } from '@/components/Conflicts';
+import { Select } from '@/components/Select';
 import { errorCls, inputCls, overlayCls, panelCls, primaryBtn, quietBtn } from '@/components/ui';
 import type { Hearing } from '@/lib/api';
 import { useDiary } from '@/lib/diary';
@@ -54,14 +55,14 @@ export function EditHearing({ hearing, onClose }: { hearing: Hearing; onClose():
         <div className="grid grid-cols-2 gap-3">
           <label className="text-sm">Date<input type="date" required className={inputCls} value={date} onChange={(e) => setDate(e.target.value)} /></label>
           <label className="text-sm">Status
-            <select className={inputCls} value={status} onChange={(e) => setStatus(e.target.value as Hearing['status'])}>
+            <Select value={status} onChange={(e) => setStatus(e.target.value as Hearing['status'])}>
               {(['SCHEDULED', 'HEARD', 'ADJOURNED', 'CANCELLED'] as const).map((s) => <option key={s} value={s}>{s[0] + s.slice(1).toLowerCase()}</option>)}
-            </select></label>
+            </Select></label>
           <label className="col-span-2 text-sm">Court<input required className={inputCls} value={court} onChange={(e) => setCourt(e.target.value)} /></label>
           <label className="text-sm">Session
-            <select className={inputCls} value={session} onChange={(e) => setSession(e.target.value as Hearing['session'])}>
+            <Select value={session} onChange={(e) => setSession(e.target.value as Hearing['session'])}>
               <option value="UNSPECIFIED">Any</option><option value="MORNING">Morning</option><option value="AFTERNOON">Afternoon</option>
-            </select></label>
+            </Select></label>
           <label className="text-sm">Time<input type="time" className={inputCls} value={time} onChange={(e) => setTime(e.target.value)} /></label>
           <label className="text-sm">Courtroom<input className={inputCls} value={courtroom} onChange={(e) => setCourtroom(e.target.value)} /></label>
           <label className="text-sm">Judge<input className={inputCls} value={judge} onChange={(e) => setJudge(e.target.value)} /></label>

@@ -4,8 +4,9 @@ import { ActionButton } from '@/components/ActionButton';
 import { AssigneeSelect } from '@/components/AssigneeSelect';
 import { Avatar, RolePill } from '@/components/Details';
 import { Modal } from '@/components/Modal';
+import { Select } from '@/components/Select';
 import { SkeletonRows } from '@/components/Skeleton';
-import { chipSelectCls, errorCls, headingCls, listCls, pillCls, primaryBtn, quietBtn, toneCls } from '@/components/ui';
+import { dangerBtn, errorCls, headingCls, listCls, pillCls, primaryBtn, quietBtn, toneCls } from '@/components/ui';
 import { ROLE_LABEL, type ChamberRole, type Member } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useDiary } from '@/lib/diary';
@@ -45,10 +46,10 @@ export function Members() {
               {manage ? (
                 <div className="flex items-center gap-2">
                   {/* The role pill, which whoever may manage members can change. */}
-                  <select aria-label={`Role of ${m.name}`} className={`rounded-full px-3 py-1 ${chipSelectCls} ${m.role === 'PARTNER' ? toneCls.primary : toneCls.neutral}`} value={m.role}
+                  <Select aria-label={`Role of ${m.name}`} tone={m.role === 'PARTNER' ? toneCls.primary : toneCls.neutral} value={m.role}
                     onChange={(e) => setPending({ member: m, role: e.target.value as ChamberRole })}>
                     {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
-                  </select>
+                  </Select>
                   <ActionButton icon="userMinus" label="Remove" tone="danger" onClick={() => setPending({ member: m, role: null })} />
                 </div>
               ) : <RolePill role={m.role} />}
@@ -105,8 +106,8 @@ function ConfirmChange({ pending: { member, role }, members, onClose, onConfirm 
         )}
         {error && <p role="alert" className={errorCls}>{error}</p>}
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className={quietBtn}>Cancel</button>
-          <button disabled={busy} className={primaryBtn}>{busy ? 'Saving…' : role === null ? 'Remove' : 'Change role'}</button>
+          <button type="button" autoFocus={role === null} onClick={onClose} className={quietBtn}>Cancel</button>
+          <button disabled={busy} className={role === null ? dangerBtn : primaryBtn}>{busy ? 'Saving…' : role === null ? 'Remove' : 'Change role'}</button>
         </div>
       </form>
     </Modal>
