@@ -1,4 +1,7 @@
-const BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
+// On this computer the API is called directly. On any other domain it is reached through this site's /api
+// rewrite (next.config.ts), so the sign-in cookie stays first-party.
+const onThisComputer = typeof window === 'undefined' || ['localhost', '127.0.0.1'].includes(window.location.hostname);
+const BASE = process.env.NEXT_PUBLIC_API_URL || (onThisComputer ? 'http://localhost:3001' : '/api');
 // Long enough for a sleeping free-tier API to wake, which takes about a minute.
 const AUTH_TIMEOUT_MS = 90_000;
 
